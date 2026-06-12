@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Branch Compliance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .region-card { background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px;cursor:pointer;transition:all 0.2s; }
+        .region-card:hover { border-color:rgba(59,130,246,0.3);transform:translateY(-2px); }
+        .region-card.selected { border-color:#3b82f6;background:rgba(59,130,246,0.08); }
+        .branch-row { display:flex;align-items:center;gap:10px;padding:10px;background:rgba(255,255,255,0.03);border-radius:8px;margin-bottom:6px;font-size:0.82rem; }
+        .bar-wrap { flex:1;height:6px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden; }
+        .bar-fill { height:100%;border-radius:3px; }
+    </style>
+</head>
+<body data-page="branch-compliance">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">Branch Compliance</h2>
+            <div style="font-size:0.78rem;color:#64748b;">Region-wise and branch-level compliance performance across India</div>
+        </div>
+    </div>
+    <div class="dashboard-scroll-area">
+        <!-- Region Cards -->
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;">
+            <div class="region-card selected" onclick="selectRegion(this,'north')">
+                <div style="font-size:0.75rem;color:#64748b;margin-bottom:6px;">North Region</div>
+                <div style="font-size:2rem;font-weight:800;color:#22c55e;">92%</div>
+                <div style="font-size:0.72rem;color:#64748b;margin-top:4px;">38 branches · 2 at risk</div>
+                <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:2px;margin-top:10px;overflow:hidden;"><div style="width:92%;height:100%;background:#22c55e;"></div></div>
+            </div>
+            <div class="region-card" onclick="selectRegion(this,'south')">
+                <div style="font-size:0.75rem;color:#64748b;margin-bottom:6px;">South Region</div>
+                <div style="font-size:2rem;font-weight:800;color:#22c55e;">96%</div>
+                <div style="font-size:0.72rem;color:#64748b;margin-top:4px;">52 branches · 1 at risk</div>
+                <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:2px;margin-top:10px;overflow:hidden;"><div style="width:96%;height:100%;background:#22c55e;"></div></div>
+            </div>
+            <div class="region-card" onclick="selectRegion(this,'east')">
+                <div style="font-size:0.75rem;color:#64748b;margin-bottom:6px;">East Region</div>
+                <div style="font-size:2rem;font-weight:800;color:#22c55e;">94%</div>
+                <div style="font-size:0.72rem;color:#64748b;margin-top:4px;">29 branches · 2 at risk</div>
+                <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:2px;margin-top:10px;overflow:hidden;"><div style="width:94%;height:100%;background:#22c55e;"></div></div>
+            </div>
+            <div class="region-card" onclick="selectRegion(this,'west')">
+                <div style="font-size:0.75rem;color:#64748b;margin-bottom:6px;">West Region</div>
+                <div style="font-size:2rem;font-weight:800;color:#f97316;">89%</div>
+                <div style="font-size:0.72rem;color:#64748b;margin-top:4px;">44 branches · 5 at risk</div>
+                <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:2px;margin-top:10px;overflow:hidden;"><div style="width:89%;height:100%;background:#f97316;"></div></div>
+            </div>
+            <div class="region-card" onclick="selectRegion(this,'central')">
+                <div style="font-size:0.75rem;color:#64748b;margin-bottom:6px;">Central Region</div>
+                <div style="font-size:2rem;font-weight:800;color:#eab308;">88%</div>
+                <div style="font-size:0.72rem;color:#64748b;margin-top:4px;">31 branches · 4 at risk</div>
+                <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:2px;margin-top:10px;overflow:hidden;"><div style="width:88%;height:100%;background:#eab308;"></div></div>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px;">
+            <!-- Branch list -->
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                    <h3 id="region-title">North Region – Branch Details</h3>
+                    <select style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:5px 10px;color:#94a3b8;font-size:0.78rem;outline:none;">
+                        <option>All Branches</option><option>At Risk</option><option>Top Performers</option>
+                    </select>
+                </div>
+                <div id="branch-list">
+                    <div class="branch-row"><div style="width:130px;color:white;font-weight:500;">Delhi Main</div><div class="bar-wrap"><div class="bar-fill" style="width:98%;background:#22c55e;"></div></div><div style="color:#22c55e;font-weight:600;width:40px;text-align:right;">98%</div><span style="background:rgba(34,197,94,0.15);color:#4ade80;padding:2px 6px;border-radius:4px;font-size:0.7rem;">Good</span></div>
+                    <div class="branch-row"><div style="width:130px;color:white;font-weight:500;">Connaught Place</div><div class="bar-wrap"><div class="bar-fill" style="width:95%;background:#22c55e;"></div></div><div style="color:#22c55e;font-weight:600;width:40px;text-align:right;">95%</div><span style="background:rgba(34,197,94,0.15);color:#4ade80;padding:2px 6px;border-radius:4px;font-size:0.7rem;">Good</span></div>
+                    <div class="branch-row"><div style="width:130px;color:white;font-weight:500;">Chandigarh</div><div class="bar-wrap"><div class="bar-fill" style="width:93%;background:#22c55e;"></div></div><div style="color:#22c55e;font-weight:600;width:40px;text-align:right;">93%</div><span style="background:rgba(34,197,94,0.15);color:#4ade80;padding:2px 6px;border-radius:4px;font-size:0.7rem;">Good</span></div>
+                    <div class="branch-row"><div style="width:130px;color:white;font-weight:500;">Jaipur</div><div class="bar-wrap"><div class="bar-fill" style="width:91%;background:#22c55e;"></div></div><div style="color:#22c55e;font-weight:600;width:40px;text-align:right;">91%</div><span style="background:rgba(34,197,94,0.15);color:#4ade80;padding:2px 6px;border-radius:4px;font-size:0.7rem;">Good</span></div>
+                    <div class="branch-row"><div style="width:130px;color:white;font-weight:500;">Lucknow</div><div class="bar-wrap"><div class="bar-fill" style="width:82%;background:#eab308;"></div></div><div style="color:#eab308;font-weight:600;width:40px;text-align:right;">82%</div><span style="background:rgba(234,179,8,0.15);color:#facc15;padding:2px 6px;border-radius:4px;font-size:0.7rem;">Warn</span></div>
+                    <div class="branch-row"><div style="width:130px;color:white;font-weight:500;">Amritsar</div><div class="bar-wrap"><div class="bar-fill" style="width:78%;background:#f97316;"></div></div><div style="color:#f97316;font-weight:600;width:40px;text-align:right;">78%</div><span style="background:rgba(239,68,68,0.15);color:#f87171;padding:2px 6px;border-radius:4px;font-size:0.7rem;">At Risk</span></div>
+                </div>
+            </div>
+            <!-- Trend Chart -->
+            <div class="card">
+                <h3 style="margin-bottom:14px;">6-Month Compliance Trend</h3>
+                <canvas id="branch-trend" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+new Chart(document.getElementById('branch-trend'),{
+    type:'line',
+    data:{
+        labels:['Jan','Feb','Mar','Apr','May','Jun'],
+        datasets:[
+            {label:'North',data:[88,89,90,91,91.5,92],borderColor:'#3b82f6',tension:0.4,pointRadius:3,borderWidth:2},
+            {label:'South',data:[93,94,94.5,95,95.5,96],borderColor:'#22c55e',tension:0.4,pointRadius:3,borderWidth:2},
+            {label:'West',data:[84,85,86,87,88,89],borderColor:'#f97316',tension:0.4,pointRadius:3,borderWidth:2},
+            {label:'Central',data:[82,83,84,85,87,88],borderColor:'#eab308',tension:0.4,pointRadius:3,borderWidth:2},
+        ]
+    },
+    options:{plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}},scales:{x:{ticks:{color:'#64748b'},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#64748b'},grid:{color:'rgba(255,255,255,0.04)'},min:75,max:100}}}
+});
+
+function selectRegion(el, region) {
+    document.querySelectorAll('.region-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+}
+</script>
+</body>
+</html>

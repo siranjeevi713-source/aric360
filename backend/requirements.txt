@@ -1,0 +1,29 @@
+fastapi==0.111.0
+uvicorn==0.29.0
+sqlalchemy==2.0.30
+python-dotenv==1.0.1
+pydantic==2.7.1
+bcrypt==4.2.1
+python-jose[cryptography]==3.3.0
+python-multipart==0.0.9
+
+# AI
+google-generativeai==0.7.1
+
+# PDF Extraction (pure-Python, no compiler needed)
+pypdf==4.2.0
+
+# Web Scraping
+requests==2.32.2
+beautifulsoup4==4.12.3
+lxml==5.2.1
+
+# Background Tasks (optional – only if Redis is running)
+celery==5.4.0
+redis==5.0.4
+
+# Report Generation
+reportlab==4.2.0
+
+# Email (built-in smtplib)
+# difflib (built-in)

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Departments</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .dept-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:18px;transition:all 0.2s;}
+        .dept-card:hover{border-color:rgba(59,130,246,0.3);}
+        .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center;}
+        .modal.open{display:flex;}
+        .modal-box{background:#1a2232;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:28px;width:90%;max-width:480px;}
+        .field{margin-bottom:14px;}
+        .field label{display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:5px;}
+        .field input{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:9px 14px;color:white;font-size:0.85rem;outline:none;}
+        .field input:focus{border-color:#3b82f6;}
+    </style>
+</head>
+<body data-page="departments">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">Departments</h2>
+            <div style="font-size:0.78rem;color:#64748b;">Manage department list, emails, and compliance responsibilities</div>
+        </div>
+        <button onclick="openAddDept()" style="background:linear-gradient(135deg,#3b82f6,#6366f1);border:none;color:white;padding:9px 16px;border-radius:6px;font-size:0.85rem;font-weight:600;cursor:pointer;">+ Add Department</button>
+    </div>
+    <div class="dashboard-scroll-area">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;" id="dept-grid">
+
+            <div class="dept-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+                    <div>
+                        <div style="width:40px;height:40px;background:rgba(59,130,246,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;font-size:1rem;">📋</div>
+                        <div style="font-weight:700;color:white;font-size:1rem;">Compliance</div>
+                        <div style="font-size:0.75rem;color:#64748b;margin-top:2px;">compliance@abcbank.com</div>
+                    </div>
+                    <button onclick="editDept(this,'Compliance','compliance@abcbank.com')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;">Edit</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#64748b;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+                    <span>Open MAPs: <strong style="color:#f97316;">32</strong></span>
+                    <span>Score: <strong style="color:#22c55e;">98%</strong></span>
+                    <span>Users: <strong style="color:white;">5</strong></span>
+                </div>
+            </div>
+
+            <div class="dept-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+                    <div>
+                        <div style="width:40px;height:40px;background:rgba(239,68,68,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;font-size:1rem;">⚠️</div>
+                        <div style="font-weight:700;color:white;font-size:1rem;">Risk</div>
+                        <div style="font-size:0.75rem;color:#64748b;margin-top:2px;">risk@abcbank.com</div>
+                    </div>
+                    <button onclick="editDept(this,'Risk','risk@abcbank.com')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;">Edit</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#64748b;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+                    <span>Open MAPs: <strong style="color:#ef4444;">74</strong></span>
+                    <span>Score: <strong style="color:#22c55e;">87%</strong></span>
+                    <span>Users: <strong style="color:white;">8</strong></span>
+                </div>
+            </div>
+
+            <div class="dept-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+                    <div>
+                        <div style="width:40px;height:40px;background:rgba(34,197,94,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;font-size:1rem;">💻</div>
+                        <div style="font-weight:700;color:white;font-size:1rem;">IT</div>
+                        <div style="font-size:0.75rem;color:#64748b;margin-top:2px;">it@abcbank.com</div>
+                    </div>
+                    <button onclick="editDept(this,'IT','it@abcbank.com')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;">Edit</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#64748b;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+                    <span>Open MAPs: <strong style="color:#f97316;">48</strong></span>
+                    <span>Score: <strong style="color:#22c55e;">94%</strong></span>
+                    <span>Users: <strong style="color:white;">12</strong></span>
+                </div>
+            </div>
+
+            <div class="dept-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+                    <div>
+                        <div style="width:40px;height:40px;background:rgba(249,115,22,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;font-size:1rem;">🏭</div>
+                        <div style="font-weight:700;color:white;font-size:1rem;">Operations</div>
+                        <div style="font-size:0.75rem;color:#64748b;margin-top:2px;">operations@abcbank.com</div>
+                    </div>
+                    <button onclick="editDept(this,'Operations','operations@abcbank.com')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;">Edit</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#64748b;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+                    <span>Open MAPs: <strong style="color:#f97316;">63</strong></span>
+                    <span>Score: <strong style="color:#22c55e;">91%</strong></span>
+                    <span>Users: <strong style="color:white;">15</strong></span>
+                </div>
+            </div>
+
+            <div class="dept-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+                    <div>
+                        <div style="width:40px;height:40px;background:rgba(139,92,246,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;font-size:1rem;">⚖️</div>
+                        <div style="font-weight:700;color:white;font-size:1rem;">Legal</div>
+                        <div style="font-size:0.75rem;color:#64748b;margin-top:2px;">legal@abcbank.com</div>
+                    </div>
+                    <button onclick="editDept(this,'Legal','legal@abcbank.com')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;">Edit</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#64748b;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+                    <span>Open MAPs: <strong style="color:#ef4444;">41</strong></span>
+                    <span>Score: <strong style="color:#eab308;">76%</strong></span>
+                    <span>Users: <strong style="color:white;">4</strong></span>
+                </div>
+            </div>
+
+            <div class="dept-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+                    <div>
+                        <div style="width:40px;height:40px;background:rgba(234,179,8,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;font-size:1rem;">👥</div>
+                        <div style="font-weight:700;color:white;font-size:1rem;">HR</div>
+                        <div style="font-size:0.75rem;color:#64748b;margin-top:2px;">hr@abcbank.com</div>
+                    </div>
+                    <button onclick="editDept(this,'HR','hr@abcbank.com')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;">Edit</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#64748b;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+                    <span>Open MAPs: <strong style="color:#f97316;">28</strong></span>
+                    <span>Score: <strong style="color:#22c55e;">85%</strong></span>
+                    <span>Users: <strong style="color:white;">6</strong></span>
+                </div>
+            </div>
+
+            <div class="dept-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+                    <div>
+                        <div style="width:40px;height:40px;background:rgba(99,102,241,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;font-size:1rem;">💰</div>
+                        <div style="font-weight:700;color:white;font-size:1rem;">Finance</div>
+                        <div style="font-size:0.75rem;color:#64748b;margin-top:2px;">finance@abcbank.com</div>
+                    </div>
+                    <button onclick="editDept(this,'Finance','finance@abcbank.com')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:4px 10px;border-radius:4px;font-size:0.72rem;cursor:pointer;">Edit</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#64748b;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
+                    <span>Open MAPs: <strong style="color:#f97316;">22</strong></span>
+                    <span>Score: <strong style="color:#22c55e;">93%</strong></span>
+                    <span>Users: <strong style="color:white;">7</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal" id="dept-modal">
+    <div class="modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <h3 id="modal-title" style="color:white;">Edit Department</h3>
+            <button onclick="document.getElementById('dept-modal').classList.remove('open')" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:1.2rem;">✕</button>
+        </div>
+        <div class="field"><label>Department Name</label><input id="dept-name-input" type="text"></div>
+        <div class="field"><label>Department Email (receives task notifications)</label><input id="dept-email-input" type="email"></div>
+        <div class="field"><label>Department Head Name</label><input type="text" placeholder="e.g. Rajesh Kumar"></div>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+            <button onclick="saveDept()" style="flex:1;background:linear-gradient(135deg,#3b82f6,#6366f1);border:none;color:white;padding:10px;border-radius:6px;font-weight:600;cursor:pointer;">Save Changes</button>
+            <button onclick="document.getElementById('dept-modal').classList.remove('open')" style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:10px;border-radius:6px;cursor:pointer;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+function editDept(btn, name, email) {
+    document.getElementById('dept-name-input').value = name;
+    document.getElementById('dept-email-input').value = email;
+    document.getElementById('modal-title').textContent = `Edit – ${name}`;
+    document.getElementById('dept-modal').classList.add('open');
+}
+function openAddDept() {
+    document.getElementById('dept-name-input').value = '';
+    document.getElementById('dept-email-input').value = '';
+    document.getElementById('modal-title').textContent = 'Add New Department';
+    document.getElementById('dept-modal').classList.add('open');
+}
+function saveDept() {
+    document.getElementById('dept-modal').classList.remove('open');
+    const toast = document.createElement('div');
+    toast.style.cssText = 'position:fixed;bottom:30px;right:30px;background:#22c55e;color:white;padding:12px 24px;border-radius:8px;font-size:0.88rem;font-weight:600;z-index:1000;';
+    toast.textContent = '✅ Department saved!';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+</script>
+</body>
+</html>

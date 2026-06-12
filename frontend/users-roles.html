@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Users & Roles</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        table{width:100%;border-collapse:collapse;font-size:0.83rem;}
+        th{padding:10px 12px;text-align:left;color:#64748b;font-weight:600;border-bottom:1px solid rgba(255,255,255,0.06);}
+        td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.04);color:#94a3b8;}
+        tr:hover td{background:rgba(255,255,255,0.02);}
+        .role-badge{padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:600;}
+        .role-admin{background:rgba(239,68,68,0.2);color:#f87171;}
+        .role-cco{background:rgba(99,102,241,0.2);color:#818cf8;}
+        .role-reviewer{background:rgba(59,130,246,0.2);color:#60a5fa;}
+        .role-auditor{background:rgba(100,116,139,0.2);color:#94a3b8;}
+        .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center;}
+        .modal.open{display:flex;}
+        .modal-box{background:#1a2232;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:28px;width:90%;max-width:460px;}
+        .field{margin-bottom:14px;}
+        .field label{display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:5px;}
+        .field input,.field select{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:9px 14px;color:white;font-size:0.85rem;outline:none;}
+        .field select option{background:#1a2232;}
+    </style>
+</head>
+<body data-page="users-roles">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">Users & Roles</h2>
+            <div style="font-size:0.78rem;color:#64748b;">Manage platform users, assign roles and department access</div>
+        </div>
+        <button onclick="openAddUser()" style="background:linear-gradient(135deg,#3b82f6,#6366f1);border:none;color:white;padding:9px 16px;border-radius:6px;font-size:0.85rem;font-weight:600;cursor:pointer;">+ Invite User</button>
+    </div>
+    <div class="dashboard-scroll-area">
+        <!-- Role info -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;">
+            <div class="card" style="padding:14px;text-align:center;">
+                <div style="font-size:1.5rem;font-weight:800;color:#ef4444;">2</div>
+                <div class="role-badge role-admin" style="display:inline-block;margin-top:6px;">Admin</div>
+                <div style="font-size:0.72rem;color:#64748b;margin-top:4px;">Full access</div>
+            </div>
+            <div class="card" style="padding:14px;text-align:center;">
+                <div style="font-size:1.5rem;font-weight:800;color:#818cf8;">3</div>
+                <div class="role-badge role-cco" style="display:inline-block;margin-top:6px;">CCO</div>
+                <div style="font-size:0.72rem;color:#64748b;margin-top:4px;">Edit & approve</div>
+            </div>
+            <div class="card" style="padding:14px;text-align:center;">
+                <div style="font-size:1.5rem;font-weight:800;color:#60a5fa;">12</div>
+                <div class="role-badge role-reviewer" style="display:inline-block;margin-top:6px;">Reviewer</div>
+                <div style="font-size:0.72rem;color:#64748b;margin-top:4px;">Upload evidence</div>
+            </div>
+            <div class="card" style="padding:14px;text-align:center;">
+                <div style="font-size:1.5rem;font-weight:800;color:#94a3b8;">4</div>
+                <div class="role-badge role-auditor" style="display:inline-block;margin-top:6px;">Auditor</div>
+                <div style="font-size:0.72rem;color:#64748b;margin-top:4px;">Read-only</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <h3>All Users</h3>
+                <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:6px 12px;">
+                    <svg width="13" height="13" fill="none" stroke="#64748b" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input style="background:transparent;border:none;outline:none;color:#94a3b8;font-size:0.8rem;width:160px;" placeholder="Search users…">
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Last Login</th><th>Status</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="color:white;font-weight:500;">Arun Kumar</td>
+                        <td>cco@abcbank.com</td>
+                        <td><span class="role-badge role-cco">CCO</span></td>
+                        <td>Compliance</td>
+                        <td>Today 10:20 AM</td>
+                        <td><span style="background:rgba(34,197,94,0.15);color:#4ade80;padding:2px 8px;border-radius:4px;font-size:0.72rem;">Active</span></td>
+                        <td><button onclick="editUser('Arun Kumar','cco@abcbank.com','cco')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:3px 8px;border-radius:4px;font-size:0.72rem;cursor:pointer;">Edit</button></td>
+                    </tr>
+                    <tr>
+                        <td style="color:white;font-weight:500;">Priya Sharma</td>
+                        <td>it@abcbank.com</td>
+                        <td><span class="role-badge role-reviewer">Reviewer</span></td>
+                        <td>IT</td>
+                        <td>Yesterday 3:15 PM</td>
+                        <td><span style="background:rgba(34,197,94,0.15);color:#4ade80;padding:2px 8px;border-radius:4px;font-size:0.72rem;">Active</span></td>
+                        <td><button onclick="editUser('Priya Sharma','it@abcbank.com','reviewer')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:3px 8px;border-radius:4px;font-size:0.72rem;cursor:pointer;">Edit</button></td>
+                    </tr>
+                    <tr>
+                        <td style="color:white;font-weight:500;">Rajesh Mehta</td>
+                        <td>risk@abcbank.com</td>
+                        <td><span class="role-badge role-reviewer">Reviewer</span></td>
+                        <td>Risk</td>
+                        <td>09 Jun 2026 9:00 AM</td>
+                        <td><span style="background:rgba(34,197,94,0.15);color:#4ade80;padding:2px 8px;border-radius:4px;font-size:0.72rem;">Active</span></td>
+                        <td><button onclick="editUser('Rajesh Mehta','risk@abcbank.com','reviewer')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:3px 8px;border-radius:4px;font-size:0.72rem;cursor:pointer;">Edit</button></td>
+                    </tr>
+                    <tr>
+                        <td style="color:white;font-weight:500;">Kavitha Suresh</td>
+                        <td>auditor@abcbank.com</td>
+                        <td><span class="role-badge role-auditor">Auditor</span></td>
+                        <td>—</td>
+                        <td>08 Jun 2026 2:45 PM</td>
+                        <td><span style="background:rgba(34,197,94,0.15);color:#4ade80;padding:2px 8px;border-radius:4px;font-size:0.72rem;">Active</span></td>
+                        <td><button onclick="editUser('Kavitha Suresh','auditor@abcbank.com','auditor')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:3px 8px;border-radius:4px;font-size:0.72rem;cursor:pointer;">Edit</button></td>
+                    </tr>
+                    <tr>
+                        <td style="color:white;font-weight:500;">Admin User</td>
+                        <td>admin@abcbank.com</td>
+                        <td><span class="role-badge role-admin">Admin</span></td>
+                        <td>—</td>
+                        <td>Today 7:00 AM</td>
+                        <td><span style="background:rgba(34,197,94,0.15);color:#4ade80;padding:2px 8px;border-radius:4px;font-size:0.72rem;">Active</span></td>
+                        <td><button style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:3px 8px;border-radius:4px;font-size:0.72rem;cursor:pointer;">Edit</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="user-modal">
+    <div class="modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <h3 id="user-modal-title" style="color:white;">Edit User</h3>
+            <button onclick="document.getElementById('user-modal').classList.remove('open')" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:1.2rem;">✕</button>
+        </div>
+        <div class="field"><label>Full Name</label><input id="u-name" type="text"></div>
+        <div class="field"><label>Email Address</label><input id="u-email" type="email"></div>
+        <div class="field">
+            <label>Role</label>
+            <select id="u-role">
+                <option value="admin">Admin (Full Access)</option>
+                <option value="cco">CCO (Edit & Approve)</option>
+                <option value="reviewer">Reviewer (Upload Evidence)</option>
+                <option value="auditor">Auditor (Read Only)</option>
+            </select>
+        </div>
+        <div class="field">
+            <label>Department</label>
+            <select>
+                <option>— None —</option>
+                <option>Compliance</option><option>Risk</option><option>IT</option>
+                <option>Operations</option><option>Legal</option><option>HR</option><option>Finance</option>
+            </select>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+            <button onclick="saveUser()" style="flex:1;background:linear-gradient(135deg,#3b82f6,#6366f1);border:none;color:white;padding:10px;border-radius:6px;font-weight:600;cursor:pointer;">Save</button>
+            <button onclick="document.getElementById('user-modal').classList.remove('open')" style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:10px;border-radius:6px;cursor:pointer;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+function editUser(name, email, role) {
+    document.getElementById('u-name').value = name;
+    document.getElementById('u-email').value = email;
+    document.getElementById('u-role').value = role;
+    document.getElementById('user-modal-title').textContent = `Edit – ${name}`;
+    document.getElementById('user-modal').classList.add('open');
+}
+function openAddUser() {
+    document.getElementById('u-name').value = '';
+    document.getElementById('u-email').value = '';
+    document.getElementById('user-modal-title').textContent = 'Invite New User';
+    document.getElementById('user-modal').classList.add('open');
+}
+function saveUser() {
+    document.getElementById('user-modal').classList.remove('open');
+    const toast = document.createElement('div');
+    toast.style.cssText = 'position:fixed;bottom:30px;right:30px;background:#22c55e;color:white;padding:12px 24px;border-radius:8px;font-size:0.88rem;z-index:1000;';
+    toast.textContent = '✅ User saved successfully!';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+</script>
+</body>
+</html>

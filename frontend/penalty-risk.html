@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Penalty Risk</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        table { width:100%;border-collapse:collapse;font-size:0.82rem; }
+        th { padding:10px 12px;text-align:left;color:#64748b;font-weight:600;border-bottom:1px solid rgba(255,255,255,0.06); }
+        td { padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.04);color:#94a3b8; }
+        tr:hover td { background:rgba(255,255,255,0.02); }
+    </style>
+</head>
+<body data-page="penalty-risk">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">Penalty Risk</h2>
+            <div style="font-size:0.78rem;color:#64748b;">Estimated financial exposure if MAPs are not completed on time</div>
+        </div>
+        <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:6px 14px;font-size:0.9rem;color:#ef4444;font-weight:700;">
+            Total Exposure: ₹3.45 Crore
+        </div>
+    </div>
+    <div class="dashboard-scroll-area">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;">
+            <div class="card" style="padding:16px;border-color:rgba(239,68,68,0.3);">
+                <div style="font-size:0.75rem;color:#f87171;margin-bottom:6px;">Critical Risk MAPs</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#ef4444;">22</div>
+                <div style="font-size:0.75rem;color:#64748b;margin-top:4px;">Est. Penalty: ₹1.2 Cr</div>
+            </div>
+            <div class="card" style="padding:16px;border-color:rgba(249,115,22,0.3);">
+                <div style="font-size:0.75rem;color:#fb923c;margin-bottom:6px;">High Risk MAPs</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#f97316;">64</div>
+                <div style="font-size:0.75rem;color:#64748b;margin-top:4px;">Est. Penalty: ₹1.4 Cr</div>
+            </div>
+            <div class="card" style="padding:16px;border-color:rgba(234,179,8,0.2);">
+                <div style="font-size:0.75rem;color:#facc15;margin-bottom:6px;">Medium Risk MAPs</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#eab308;">63</div>
+                <div style="font-size:0.75rem;color:#64748b;margin-top:4px;">Est. Penalty: ₹0.6 Cr</div>
+            </div>
+            <div class="card" style="padding:16px;">
+                <div style="font-size:0.75rem;color:#4ade80;margin-bottom:6px;">Low Risk MAPs</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#22c55e;">66</div>
+                <div style="font-size:0.75rem;color:#64748b;margin-top:4px;">Est. Penalty: ₹0.25 Cr</div>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;">
+            <div class="card">
+                <h3 style="margin-bottom:14px;">High-Risk MAP Penalty Breakdown</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>MAP</th>
+                            <th>Title</th>
+                            <th>Dept</th>
+                            <th>Overdue</th>
+                            <th>Est. Penalty</th>
+                            <th>Risk</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="color:#3b82f6;">MAP-002</td>
+                            <td style="color:white;">Update AML Policy</td>
+                            <td>Compliance</td>
+                            <td style="color:#ef4444;">12 days</td>
+                            <td style="color:#ef4444;font-weight:600;">₹45 Lakhs</td>
+                            <td><span style="background:rgba(239,68,68,0.2);color:#f87171;padding:2px 8px;border-radius:4px;font-size:0.7rem;">Critical</span></td>
+                        </tr>
+                        <tr>
+                            <td style="color:#3b82f6;">MAP-005</td>
+                            <td style="color:white;">Loan Restructuring Review</td>
+                            <td>Risk</td>
+                            <td style="color:#ef4444;">8 days</td>
+                            <td style="color:#ef4444;font-weight:600;">₹38 Lakhs</td>
+                            <td><span style="background:rgba(239,68,68,0.2);color:#f87171;padding:2px 8px;border-radius:4px;font-size:0.7rem;">Critical</span></td>
+                        </tr>
+                        <tr>
+                            <td style="color:#3b82f6;">MAP-001</td>
+                            <td style="color:white;">Complete Re-KYC</td>
+                            <td>Operations</td>
+                            <td style="color:#f97316;">Due in 15d</td>
+                            <td style="color:#f97316;font-weight:600;">₹25 Lakhs</td>
+                            <td><span style="background:rgba(249,115,22,0.2);color:#fb923c;padding:2px 8px;border-radius:4px;font-size:0.7rem;">High</span></td>
+                        </tr>
+                        <tr>
+                            <td style="color:#3b82f6;">MAP-004</td>
+                            <td style="color:white;">Implement MFA System</td>
+                            <td>IT</td>
+                            <td style="color:#eab308;">Due in 30d</td>
+                            <td style="color:#eab308;font-weight:600;">₹18 Lakhs</td>
+                            <td><span style="background:rgba(249,115,22,0.2);color:#fb923c;padding:2px 8px;border-radius:4px;font-size:0.7rem;">High</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card">
+                <h3 style="margin-bottom:14px;">Penalty by Department</h3>
+                <canvas id="penalty-dept-chart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+new Chart(document.getElementById('penalty-dept-chart'), {
+    type:'doughnut',
+    data:{
+        labels:['Compliance','Risk','IT','Operations','Legal'],
+        datasets:[{data:[120,95,65,55,45],backgroundColor:['#ef4444','#f97316','#3b82f6','#22c55e','#8b5cf6'],borderWidth:0,hoverOffset:4}]
+    },
+    options:{
+        plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:11},padding:10}}},
+        cutout:'60%'
+    }
+});
+</script>
+</body>
+</html>

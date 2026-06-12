@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Validation Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .val-card { border-radius:12px;padding:18px;margin-bottom:12px; }
+        .val-pass-card { background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2); }
+        .val-partial-card { background:rgba(234,179,8,0.06);border:1px solid rgba(234,179,8,0.2); }
+        .val-fail-card { background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2); }
+        .big-status { font-size:1.3rem;font-weight:800;margin-bottom:6px; }
+    </style>
+</head>
+<body data-page="validation">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">Validation Results</h2>
+            <div style="font-size:0.78rem;color:#64748b;">Gemini AI evidence validation outcomes with detailed reasoning</div>
+        </div>
+    </div>
+    <div class="dashboard-scroll-area">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
+            <div class="card" style="text-align:center;padding:20px;">
+                <div style="font-size:2rem;font-weight:800;color:#22c55e;">198</div>
+                <div style="font-size:0.85rem;color:#64748b;margin-top:4px;">✅ PASS</div>
+            </div>
+            <div class="card" style="text-align:center;padding:20px;">
+                <div style="font-size:2rem;font-weight:800;color:#eab308;">34</div>
+                <div style="font-size:0.85rem;color:#64748b;margin-top:4px;">⚠ PARTIAL</div>
+            </div>
+            <div class="card" style="text-align:center;padding:20px;">
+                <div style="font-size:2rem;font-weight:800;color:#ef4444;">12</div>
+                <div style="font-size:0.85rem;color:#64748b;margin-top:4px;">❌ FAIL</div>
+            </div>
+        </div>
+
+        <div class="val-card val-pass-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                    <div class="big-status" style="color:#22c55e;">✅ PASS</div>
+                    <div style="font-size:0.9rem;font-weight:600;color:white;">Updated_KYC_Policy_v2.pdf</div>
+                    <div style="font-size:0.75rem;color:#64748b;margin-top:3px;">MAP-002: Update AML Policy · Compliance Dept · Validated: 10 Jun 2026</div>
+                </div>
+            </div>
+            <div style="margin-top:12px;background:rgba(0,0,0,0.2);border-radius:8px;padding:12px;">
+                <div style="font-size:0.78rem;color:#64748b;margin-bottom:4px;">🤖 Gemini AI Reasoning:</div>
+                <div style="font-size:0.82rem;color:#94a3b8;line-height:1.6;">"The uploaded document fully satisfies the compliance requirement. The AML policy has been updated with the new customer due diligence provisions as specified in RBI Circular DBR/2026-27/45. All mandatory sections are present, the policy is dated correctly, and bears the appropriate authorization signatures from the Chief Compliance Officer."</div>
+            </div>
+        </div>
+
+        <div class="val-card val-partial-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                    <div class="big-status" style="color:#eab308;">⚠ PARTIAL</div>
+                    <div style="font-size:0.9rem;font-weight:600;color:white;">MFA_System_Config_Report.pdf</div>
+                    <div style="font-size:0.75rem;color:#64748b;margin-top:3px;">MAP-004: Implement MFA · IT Dept · Validated: 08 Jun 2026</div>
+                </div>
+                <button style="background:rgba(234,179,8,0.2);border:1px solid rgba(234,179,8,0.3);color:#facc15;padding:6px 14px;border-radius:6px;font-size:0.78rem;cursor:pointer;">Request Rework</button>
+            </div>
+            <div style="margin-top:12px;background:rgba(0,0,0,0.2);border-radius:8px;padding:12px;">
+                <div style="font-size:0.78rem;color:#64748b;margin-bottom:4px;">🤖 Gemini AI Reasoning:</div>
+                <div style="font-size:0.82rem;color:#94a3b8;line-height:1.6;">"The MFA implementation report is partially complete. Sections 1-3 covering core MFA setup are satisfactory. However, Section 4.3 (Branch Network Coverage) is missing entirely. The report shows MFA deployed for Head Office (450 users) but does not confirm implementation for 127 branch locations. Please resubmit with complete branch coverage data."</div>
+            </div>
+            <div style="margin-top:10px;font-size:0.8rem;color:#facc15;"><strong>Missing:</strong> Branch coverage report (Section 4.3)</div>
+        </div>
+
+        <div class="val-card val-fail-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                    <div class="big-status" style="color:#ef4444;">❌ FAIL</div>
+                    <div style="font-size:0.9rem;font-weight:600;color:white;">Risk_Assessment_Draft.pdf</div>
+                    <div style="font-size:0.75rem;color:#64748b;margin-top:3px;">MAP-005: Review Loan Restructuring · Risk Dept · Validated: 09 Jun 2026</div>
+                </div>
+                <button style="background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.3);color:#f87171;padding:6px 14px;border-radius:6px;font-size:0.78rem;cursor:pointer;">Re-upload Required</button>
+            </div>
+            <div style="margin-top:12px;background:rgba(0,0,0,0.2);border-radius:8px;padding:12px;">
+                <div style="font-size:0.78rem;color:#64748b;margin-bottom:4px;">🤖 Gemini AI Reasoning:</div>
+                <div style="font-size:0.82rem;color:#94a3b8;line-height:1.6;">"The submitted document cannot be accepted for the following reasons: (1) Document appears to be a DRAFT version (watermark present) — final authorized copy required. (2) The template used (Risk Template v1.2) is outdated; please use Risk Template v2.0 as mandated. (3) No Risk Officer signature found. (4) Date of assessment is prior to the circular date, making it non-compliant."</div>
+            </div>
+            <div style="margin-top:10px;font-size:0.8rem;color:#f87171;"><strong>Issues:</strong> Draft document · Wrong template · Missing signature · Incorrect date</div>
+        </div>
+    </div>
+</div>
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+</body>
+</html>

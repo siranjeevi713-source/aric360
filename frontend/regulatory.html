@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Regulatory Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .source-card { background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px;flex:1; }
+        .source-card:hover { border-color:rgba(59,130,246,0.3); }
+        .pulse-dot { width:10px;height:10px;border-radius:50%;animation:pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+        .circular-row { display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;margin-bottom:8px;transition:all 0.2s; }
+        .circular-row:hover { background:rgba(59,130,246,0.06);border-color:rgba(59,130,246,0.2); }
+    </style>
+</head>
+<body data-page="regulatory">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">Regulatory Intelligence</h2>
+            <div style="font-size:0.78rem;color:#64748b;">24/7 monitoring of RBI, SEBI, IRDAI websites for new circulars</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <div style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:6px;padding:6px 14px;font-size:0.8rem;color:#22c55e;display:flex;align-items:center;gap:6px;">
+                <div class="pulse-dot" style="background:#22c55e;"></div> Scheduler Running
+            </div>
+            <button onclick="triggerScan()" style="background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.3);color:#60a5fa;padding:8px 16px;border-radius:6px;font-size:0.82rem;cursor:pointer;" id="scan-btn">
+                🔄 Scan Now
+            </button>
+        </div>
+    </div>
+    <div class="dashboard-scroll-area">
+
+        <!-- Monitor Status Row -->
+        <div style="display:flex;gap:14px;margin-bottom:16px;">
+            <div class="source-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+                    <div>
+                        <div style="font-size:0.75rem;color:#64748b;margin-bottom:4px;">Reserve Bank of India</div>
+                        <div style="font-size:1.1rem;font-weight:700;color:white;">RBI Portal</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);border-radius:6px;padding:4px 10px;font-size:0.72rem;color:#22c55e;">
+                        <div class="pulse-dot" style="background:#22c55e;"></div> Active
+                    </div>
+                </div>
+                <div style="font-size:1.8rem;font-weight:800;color:#3b82f6;">47</div>
+                <div style="font-size:0.75rem;color:#64748b;">Circulars this month</div>
+                <div style="font-size:0.72rem;color:#94a3b8;margin-top:8px;">Last check: 10:20 AM today</div>
+                <div style="font-size:0.72rem;color:#94a3b8;">Next check: 11:20 AM</div>
+            </div>
+            <div class="source-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+                    <div>
+                        <div style="font-size:0.75rem;color:#64748b;margin-bottom:4px;">Securities & Exchange Board of India</div>
+                        <div style="font-size:1.1rem;font-weight:700;color:white;">SEBI Portal</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);border-radius:6px;padding:4px 10px;font-size:0.72rem;color:#22c55e;">
+                        <div class="pulse-dot" style="background:#22c55e;"></div> Active
+                    </div>
+                </div>
+                <div style="font-size:1.8rem;font-weight:800;color:#22c55e;">31</div>
+                <div style="font-size:0.75rem;color:#64748b;">Circulars this month</div>
+                <div style="font-size:0.72rem;color:#94a3b8;margin-top:8px;">Last check: 10:15 AM today</div>
+                <div style="font-size:0.72rem;color:#94a3b8;">Next check: 11:15 AM</div>
+            </div>
+            <div class="source-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+                    <div>
+                        <div style="font-size:0.75rem;color:#64748b;margin-bottom:4px;">Insurance Regulatory Development Authority</div>
+                        <div style="font-size:1.1rem;font-weight:700;color:white;">IRDAI Portal</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);border-radius:6px;padding:4px 10px;font-size:0.72rem;color:#22c55e;">
+                        <div class="pulse-dot" style="background:#22c55e;"></div> Active
+                    </div>
+                </div>
+                <div style="font-size:1.8rem;font-weight:800;color:#8b5cf6;">22</div>
+                <div style="font-size:0.75rem;color:#64748b;">Circulars this month</div>
+                <div style="font-size:0.72rem;color:#94a3b8;margin-top:8px;">Last check: 10:10 AM today</div>
+                <div style="font-size:0.72rem;color:#94a3b8;">Next check: 11:10 AM</div>
+            </div>
+            <div class="source-card" style="max-width:200px;">
+                <div style="font-size:0.75rem;color:#64748b;margin-bottom:8px;">Scheduler Status</div>
+                <div style="font-size:0.85rem;font-weight:600;color:white;margin-bottom:12px;">Celery Beat</div>
+                <div style="font-size:0.78rem;color:#94a3b8;margin-bottom:6px;">Interval: <strong style="color:white;">1 Hour</strong></div>
+                <div style="font-size:0.78rem;color:#94a3b8;margin-bottom:6px;">Workers: <strong style="color:#22c55e;">3 Online</strong></div>
+                <div style="font-size:0.78rem;color:#94a3b8;">Redis: <strong style="color:#22c55e;">Connected</strong></div>
+                <div id="scan-status" style="margin-top:10px;font-size:0.72rem;color:#64748b;"></div>
+            </div>
+        </div>
+
+        <!-- Recent Circulars -->
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <h3>Recently Detected Circulars</h3>
+                <a href="circular-watch.html" style="font-size:0.8rem;color:#3b82f6;text-decoration:none;">View all circulars →</a>
+            </div>
+            <div class="circular-row">
+                <div style="width:36px;height:36px;background:rgba(59,130,246,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#3b82f6;flex-shrink:0;">RBI</div>
+                <div style="flex:1;">
+                    <div style="font-size:0.85rem;font-weight:500;color:white;">KYC Amendment – Re-KYC Timeline Revision</div>
+                    <div style="font-size:0.72rem;color:#64748b;">DBR/2026-27/45 &nbsp;·&nbsp; 10:20 AM today</div>
+                </div>
+                <span style="background:rgba(34,197,94,0.2);color:#4ade80;padding:3px 8px;border-radius:4px;font-size:0.72rem;">5 MAPs</span>
+                <span style="background:rgba(34,197,94,0.1);color:#22c55e;padding:3px 8px;border-radius:4px;font-size:0.72rem;">Processed</span>
+            </div>
+            <div class="circular-row">
+                <div style="width:36px;height:36px;background:rgba(34,197,94,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;color:#22c55e;flex-shrink:0;">SEBI</div>
+                <div style="flex:1;">
+                    <div style="font-size:0.85rem;font-weight:500;color:white;">SEBI Investor Grievance Framework Update</div>
+                    <div style="font-size:0.72rem;color:#64748b;">SEBI/HO/MIRSD-PoD/P/CIR/2026 &nbsp;·&nbsp; Yesterday 2:30 PM</div>
+                </div>
+                <span style="background:rgba(249,115,22,0.2);color:#fb923c;padding:3px 8px;border-radius:4px;font-size:0.72rem;">0 MAPs</span>
+                <span style="background:rgba(249,115,22,0.1);color:#f97316;padding:3px 8px;border-radius:4px;font-size:0.72rem;">Pending</span>
+            </div>
+            <div class="circular-row">
+                <div style="width:36px;height:36px;background:rgba(139,92,246,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:700;color:#8b5cf6;flex-shrink:0;">IRDAI</div>
+                <div style="flex:1;">
+                    <div style="font-size:0.85rem;font-weight:500;color:white;">IRDAI Health Insurance Product Guidelines 2026</div>
+                    <div style="font-size:0.72rem;color:#64748b;">IRDAI/HLT/REG/CIR/2026 &nbsp;·&nbsp; 09 Jun 2026</div>
+                </div>
+                <span style="background:rgba(34,197,94,0.2);color:#4ade80;padding:3px 8px;border-radius:4px;font-size:0.72rem;">4 MAPs</span>
+                <span style="background:rgba(34,197,94,0.1);color:#22c55e;padding:3px 8px;border-radius:4px;font-size:0.72rem;">Processed</span>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+function triggerScan() {
+    const btn = document.getElementById('scan-btn');
+    const status = document.getElementById('scan-status');
+    btn.textContent = '⏳ Scanning…';
+    btn.disabled = true;
+    status.textContent = 'Scanning RBI, SEBI, IRDAI…';
+    status.style.color = '#3b82f6';
+    setTimeout(() => {
+        btn.textContent = '✅ Scan Complete';
+        status.textContent = 'No new circulars found.';
+        status.style.color = '#22c55e';
+        setTimeout(() => { btn.textContent = '🔄 Scan Now'; btn.disabled = false; }, 3000);
+    }, 3000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>ARIC 360 – Command Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    :root {
+      --bg: #080e1a;
+      --sidebar-bg: #060c18;
+      --card: #0f1e33;
+      --card2: #0d1a2e;
+      --border: rgba(255, 255, 255, 0.07);
+      --border2: rgba(59, 130, 246, 0.2);
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --muted2: #94a3b8;
+      --blue: #3b82f6;
+      --blue2: #1d4ed8;
+      --green: #22c55e;
+      --orange: #f97316;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+      --teal: #14b8a6;
+      --yellow: #eab308;
+      --sidebar-w: 230px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      font-size: 13px;
+    }
+
+    /* ═══ SIDEBAR ═══════════════════════════════════════════════════════ */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border-right: 1px solid var(--border);
+      position: relative;
+      background-image: url('img/sidebar-bg.png');
+      background-size: cover;
+      background-position: center;
+    }
+
+    .sidebar::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 12, 24, 0.88);
+      pointer-events: none;
+    }
+
+    .sidebar>* {
+      position: relative;
+      z-index: 1;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: rgba(59, 130, 246, 0.3);
+      border-radius: 2px;
+    }
+
+    .sb-logo {
+      padding: 16px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sb-logo img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .sb-logo-text {
+      line-height: 1.2;
+    }
+
+    .sb-logo-text .t1 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: white;
+      letter-spacing: -0.02em;
+    }
+
+    .sb-logo-text .t2 {
+      font-size: 0.55rem;
+      color: #4b89c8;
+      font-weight: 500;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .sb-section {
+      padding: 10px 10px 2px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: #2a4a6e;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .sb-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+      border-radius: 6px;
+      margin: 1px 6px;
+      transition: all 0.15s;
+      color: var(--muted2);
+      font-size: 0.75rem;
+      font-weight: 500;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .sb-item:hover {
+      background: rgba(59, 130, 246, 0.1);
+      color: white;
+    }
+
+    .sb-item.active {
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.25), rgba(59, 130, 246, 0.08));
+      color: white;
+      border-left: 3px solid var(--blue);
+    }
+
+    .sb-item.active::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 16px;
+      background: var(--blue);
+      border-radius: 2px;
+    }
+
+    .sb-icon {
+      font-size: 0.95rem;
+      width: 18px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .sb-badge {
+      margin-left: auto;
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-size: 0.6rem;
+      font-weight: 700;
+    }
+
+    .sb-badge.red {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+    }
+
+    .sb-badge.green {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+    }
+
+    .sb-badge.orange {
+      background: rgba(249, 115, 22, 0.2);
+      color: #fb923c;
+    }
+
+    .sb-badge.new-pill {
+      background: linear-gradient(90deg, #3b82f6, #6366f1);
+      color: white;
+      border-radius: 4px;
+    }
+
+    .sb-sub {
+      padding-left: 28px;
+    }
+
+    .sb-sub .sb-item {
+      font-size: 0.72rem;
+      padding: 5px 10px;
+    }
+
+    .sb-user {
+      margin-top: auto;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .sb-user-av {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .sb-user-info .name {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: white;
+    }
+
+    .sb-user-info .role {
+      font-size: 0.65rem;
+      color: #4b89c8;
+    }
+
+    .sb-user-bank {
+      font-size: 0.6rem;
+      color: var(--muted);
+      margin-top: 1px;
+      letter-spacing: .04em;
+    }
+
+    .sb-expand {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 0.65rem;
+    }
+
+    /* ═══ MAIN ═══════════════════════════════════════════════════════════ */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: rgba(8, 14, 26, 0.98);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-greeting {
+      flex: 1;
+    }
+
+    .topbar-greeting .greet {
+      font-size: 1rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .topbar-greeting .sub {
+      font-size: 0.67rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .topbar-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      width: 240px;
+      cursor: pointer;
+    }
+
+    .topbar-search input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--muted2);
+      font-size: 0.75rem;
+      width: 100%;
+    }
+
+    .topbar-search .kbd {
+      background: rgba(255, 255, 255, 0.07);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 0.6rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tb-icon-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background 0.15s;
+      position: relative;
+    }
+
+    .tb-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .tb-icon-btn svg {
+      color: var(--muted2);
+    }
+
+    .tb-icon-btn span {
+      font-size: 0.6rem;
+      color: var(--muted);
+    }
+
+    .tb-notif {
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      background: #ef4444;
+      color: white;
+      font-size: 0.55rem;
+      font-weight: 700;
+      padding: 0 3px;
+      border-radius: 8px;
+      min-width: 14px;
+      text-align: center;
+    }
+
+    .tb-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .tb-user-av {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.75rem;
+      color: white;
+    }
+
+    .tb-user-name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: white;
+    }
+
+    /* SUBBAR */
+    .subbar {
+      background: rgba(8, 14, 26, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      background: #22c55e;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .sync-text {
+      font-size: 0.7rem;
+      color: #22c55e;
+      font-weight: 500;
+    }
+
+    .subbar-sep {
+      color: var(--border);
+      margin: 0 2px;
+    }
+
+    .date-range {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 0.7rem;
+      color: var(--muted2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 0.7rem;
+      color: var(--muted2);
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    /* SCROLL AREA */
+    .scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .scroll::-webkit-scrollbar-thumb {
+      background: rgba(59, 130, 246, 0.2);
+      border-radius: 2px;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title a {
+      font-size: 0.68rem;
+      color: var(--blue);
+      font-weight: 400;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .card-title a:hover {
+      text-decoration: underline;
+    }
+
+    /* ═══ METRIC CARDS ═══════════════════════════════════════════════════ */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-1px);
+      border-color: rgba(59, 130, 246, 0.3);
+    }
+
+    .metric-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.04;
+      pointer-events: none;
+    }
+
+    .mc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .mc-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .mc-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .mc-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: white;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .mc-trend {
+      font-size: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .mc-trend.up {
+      color: #22c55e;
+    }
+
+    .mc-trend.down {
+      color: #ef4444;
+    }
+
+    .mc-sparkline {
+      height: 28px;
+      margin-top: 6px;
+    }
+
+    /* ═══ MIDDLE ROW ════════════════════════════════════════════════════= */
+    .middle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 340px;
+      gap: 10px;
+    }
+
+    /* Compliance Flow */
+    .flow-steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin: 10px 0;
+    }
+
+    .flow-step {
+      flex: 1;
+      text-align: center;
+      position: relative;
+    }
+
+    .flow-step:not(:last-child)::after {
+      content: '→';
+      position: absolute;
+      right: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #1e3a5f;
+      font-size: 1.2rem;
+      z-index: 1;
+    }
+
+    .flow-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      margin: 0 auto 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      position: relative;
+    }
+
+    .flow-num {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 16px;
+      height: 16px;
+      background: var(--blue);
+      border-radius: 50%;
+      font-size: 0.55rem;
+      font-weight: 700;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flow-label {
+      font-size: 0.62rem;
+      color: var(--muted2);
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+
+    .flow-count {
+      font-size: 1rem;
+      font-weight: 800;
+      color: white;
+    }
+
+    .flow-sub {
+      font-size: 0.6rem;
+      color: var(--muted);
+    }
+
+    .workflow-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      color: var(--blue);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.73rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.2s;
+    }
+
+    .workflow-btn:hover {
+      background: rgba(59, 130, 246, 0.2);
+    }
+
+    /* Live Feed */
+    .feed-item {
+      display: flex;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .feed-item:last-child {
+      border-bottom: none;
+    }
+
+    .feed-time {
+      font-size: 0.62rem;
+      color: var(--muted);
+      width: 38px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .feed-badge {
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 0.58rem;
+      font-weight: 700;
+      height: fit-content;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .badge-rbi {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+    }
+
+    .badge-sebi {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+    }
+
+    .badge-irdai {
+      background: rgba(249, 115, 22, 0.2);
+      color: #fb923c;
+    }
+
+    .badge-ai {
+      background: rgba(139, 92, 246, 0.2);
+      color: #a78bfa;
+    }
+
+    .badge-task {
+      background: rgba(234, 179, 8, 0.2);
+      color: #facc15;
+    }
+
+    .badge-pass {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+    }
+
+    .badge-evidence {
+      background: rgba(20, 184, 166, 0.2);
+      color: #2dd4bf;
+    }
+
+    .feed-text {
+      font-size: 0.7rem;
+      color: var(--muted2);
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .feed-text strong {
+      color: white;
+    }
+
+    /* Risk Heatmap */
+    .heatmap-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.68rem;
+    }
+
+    .heatmap-table th {
+      padding: 5px 7px;
+      color: var(--muted);
+      font-weight: 500;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .heatmap-table th:first-child {
+      text-align: left;
+    }
+
+    .heatmap-table td {
+      padding: 5px 7px;
+      text-align: center;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .heatmap-table tr td:first-child {
+      text-align: left;
+      color: var(--muted2);
+      font-weight: 400;
+      font-size: 0.68rem;
+    }
+
+    .hc-red {
+      background: rgba(239, 68, 68, 0.25);
+      color: #f87171;
+    }
+
+    .hc-orange {
+      background: rgba(249, 115, 22, 0.25);
+      color: #fb923c;
+    }
+
+    .hc-yellow {
+      background: rgba(234, 179, 8, 0.2);
+      color: #facc15;
+    }
+
+    .hc-green {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+    }
+
+    .heatmap-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .hs-item {
+      text-align: center;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .hs-label {
+      font-size: 0.6rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .hs-value {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    /* ═══ LOWER ROW 1 ════════════════════════════════════════════════════ */
+    .lower1 {
+      display: grid;
+      grid-template-columns: 220px 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* MAPs Donut */
+    .donut-wrap {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      margin: 0 auto 10px;
+    }
+
+    .donut-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .donut-total {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: white;
+    }
+
+    .donut-lbl {
+      font-size: 0.58rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 0.68rem;
+      color: var(--muted2);
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .legend-val {
+      margin-left: auto;
+      font-weight: 600;
+      color: white;
+      font-size: 0.7rem;
+    }
+
+    .legend-pct {
+      color: var(--muted);
+      font-size: 0.63rem;
+    }
+
+    /* India Map */
+    .india-map-wrap {
+      position: relative;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .india-svg {
+      width: 140px;
+      height: 180px;
+      filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.3));
+    }
+
+    .region-label {
+      position: absolute;
+      background: rgba(8, 14, 26, 0.9);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .rl-north {
+      top: 10px;
+      right: 10px;
+      color: #22c55e;
+    }
+
+    .rl-south {
+      bottom: 10px;
+      right: 20px;
+      color: #22c55e;
+    }
+
+    .rl-east {
+      top: 55px;
+      right: 5px;
+      color: #22c55e;
+    }
+
+    .rl-west {
+      top: 80px;
+      left: 5px;
+      color: #f97316;
+    }
+
+    .rl-central {
+      top: 100px;
+      left: 40px;
+      color: #eab308;
+    }
+
+    /* Dept Health */
+    .dept-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dept-row:last-child {
+      border-bottom: none;
+    }
+
+    .dept-name {
+      font-size: 0.72rem;
+      color: white;
+      width: 90px;
+      font-weight: 500;
+    }
+
+    .dept-pct {
+      font-size: 0.72rem;
+      font-weight: 700;
+      width: 36px;
+    }
+
+    .dept-bar {
+      flex: 1;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .dept-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+    }
+
+    .dept-spark {
+      width: 50px;
+      height: 20px;
+    }
+
+    .dept-maps {
+      font-size: 0.65rem;
+      color: var(--muted);
+      width: 26px;
+      text-align: right;
+    }
+
+    .trend-up {
+      color: #22c55e;
+      font-size: 0.65rem;
+    }
+
+    .trend-dn {
+      color: #ef4444;
+      font-size: 0.65rem;
+    }
+
+    /* ═══ LOWER ROW 2 ════════════════════════════════════════════════════ */
+    .lower2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr 0.8fr;
+      gap: 10px;
+    }
+
+    /* Upload */
+    .dropzone {
+      border: 2px dashed rgba(59, 130, 246, 0.25);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 8px;
+    }
+
+    .dropzone:hover {
+      border-color: var(--blue);
+      background: rgba(59, 130, 246, 0.04);
+    }
+
+    .drop-icon {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .drop-text {
+      font-size: 0.72rem;
+      color: var(--blue);
+      font-weight: 500;
+    }
+
+    .drop-sub {
+      font-size: 0.63rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Processing Queue */
+    .queue-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .queue-item:last-child {
+      border-bottom: none;
+    }
+
+    .q-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .q-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .q-name {
+      font-size: 0.7rem;
+      color: white;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .q-meta {
+      font-size: 0.6rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .q-progress {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 2px;
+      margin-top: 3px;
+      overflow: hidden;
+    }
+
+    .q-progress-fill {
+      height: 100%;
+      border-radius: 2px;
+    }
+
+    .q-status {
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 0.6rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .st-processing {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+    }
+
+    .st-done {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+    }
+
+    .st-queued {
+      background: rgba(249, 115, 22, 0.15);
+      color: #fb923c;
+    }
+
+    .st-failed {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+    }
+
+    /* Reports */
+    .report-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .report-item:last-child {
+      border-bottom: none;
+    }
+
+    .r-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .r-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .r-name {
+      font-size: 0.7rem;
+      color: white;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .r-meta {
+      font-size: 0.6rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .r-dl {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.6rem;
+      cursor: pointer;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* AI Chat */
+    .chat-msgs {
+      height: 100px;
+      overflow-y: auto;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .chat-msg {
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      line-height: 1.4;
+    }
+
+    .chat-msg.user {
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      align-self: flex-end;
+      max-width: 90%;
+    }
+
+    .chat-msg.ai {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted2);
+      align-self: flex-start;
+      max-width: 95%;
+    }
+
+    .chat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted2);
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-size: 0.62rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip:hover {
+      background: rgba(59, 130, 246, 0.1);
+      border-color: rgba(59, 130, 246, 0.3);
+      color: white;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      color: white;
+      font-size: 0.72rem;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--blue);
+    }
+
+    .chat-send {
+      background: var(--blue);
+      border: none;
+      color: white;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    /* Quick Actions */
+    .qa-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .qa-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .qa-btn:hover {
+      background: rgba(59, 130, 246, 0.1);
+      border-color: rgba(59, 130, 246, 0.3);
+    }
+
+    .qa-icon {
+      font-size: 1.1rem;
+      margin-bottom: 3px;
+    }
+
+    .qa-label {
+      font-size: 0.6rem;
+      color: var(--muted2);
+      line-height: 1.2;
+    }
+
+    /* STATUS BAR */
+    .statusbar {
+      background: rgba(6, 10, 20, 0.98);
+      border-top: 1px solid var(--border);
+      height: 28px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 20px;
+      flex-shrink: 0;
+    }
+
+    .sb-stat {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    .sb-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .sb-dot.green {
+      background: #22c55e;
+      box-shadow: 0 0 5px #22c55e;
+    }
+
+    .sb-dot.yellow {
+      background: #eab308;
+    }
+
+    .sb-copy {
+      margin-left: auto;
+      font-size: 0.62rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══ SIDEBAR ════════════════════════════════════════════════════════ -->
+  <div class="sidebar">
+    <div class="sb-logo">
+      <img src="img/logo.png" alt="ARIC 360"
+        onerror="this.style.display='none';this.nextSibling.style.display='flex'" />
+      <div
+        style="display:none;width:36px;height:36px;background:linear-gradient(135deg,#1d4ed8,#6366f1);border-radius:8px;align-items:center;justify-content:center;font-weight:900;font-size:1rem;color:white;flex-shrink:0;">
+        A</div>
+      <div class="sb-logo-text">
+        <div class="t1">ARIC 360</div>
+        <div class="t2">Agentic Regulatory Intelligence &amp; Compliance</div>
+      </div>
+    </div>
+
+    <div class="sb-section">Home</div>
+    <a href="dashboard.html" class="sb-item active">
+      <span class="sb-icon">⊞</span>Command Center
+      <span class="sb-expand" style="margin-left:auto;font-size:0.75rem;color:#3b82f6">›</span>
+    </a>
+
+    <div class="sb-section">Monitoring</div>
+    <div class="sb-item"
+      onclick="this.nextSibling.style.display=this.nextSibling.style.display==='none'?'block':'none'">
+      <span class="sb-icon">📡</span>Regulatory Intelligence
+      <span class="sb-expand" style="margin-left:auto;">›</span>
+    </div>
+    <div class="sb-sub" style="display:block;">
+      <a href="regulatory.html" class="sb-item"><span class="sb-icon" style="font-size:0.7rem;">○</span>Circular
+        Watch</a>
+      <a href="change-alerts.html" class="sb-item"><span class="sb-icon" style="font-size:0.7rem;">○</span>Change
+        Alerts</a>
+      <a href="diff-tracker.html" class="sb-item"><span class="sb-icon" style="font-size:0.7rem;">○</span>Diff
+        Tracker</a>
+    </div>
+
+    <div class="sb-section">Management</div>
+    <a href="maps.html" class="sb-item">
+      <span class="sb-icon">📋</span>MAPs (Obligations)
+      <span class="sb-badge">412</span>
+    </a>
+    <a href="my-tasks.html" class="sb-item">
+      <span class="sb-icon">✅</span>My Tasks
+      <span class="sb-badge green">12</span>
+    </a>
+    <a href="evidence-hub.html" class="sb-item"><span class="sb-icon">📁</span>Evidence Hub</a>
+    <a href="validation.html" class="sb-item"><span class="sb-icon">🤖</span>Validation Results</a>
+    <a href="conflicts.html" class="sb-item">
+      <span class="sb-icon">⚡</span>Conflicts
+      <span class="sb-badge red">3</span>
+    </a>
+    <a href="penalty-risk.html" class="sb-item"><span class="sb-icon">💰</span>Penalty Risk</a>
+
+    <div class="sb-section">Reports</div>
+    <a href="audit-pack.html" class="sb-item"><span class="sb-icon">🗂</span>Audit Pack (PDF)</a>
+    <a href="analytics.html" class="sb-item"><span class="sb-icon">📊</span>Compliance Analytics</a>
+    <a href="risk-heatmap.html" class="sb-item"><span class="sb-icon">🌡</span>Risk Heatmap</a>
+    <a href="branch-compliance.html" class="sb-item"><span class="sb-icon">🏦</span>Branch Compliance</a>
+
+    <div class="sb-section">Upload &amp; Process</div>
+    <a href="upload-circular.html" class="sb-item"
+      style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.15);margin-right:6px;">
+      <span class="sb-icon">📤</span>Upload Circular / File
+    </a>
+    <a href="process-files.html" class="sb-item"><span class="sb-icon">⚙</span>Process Manual Files</a>
+    <a href="compliance-reports.html" class="sb-item">
+      <span class="sb-icon">📑</span>Compliance Reports
+      <span class="sb-badge new-pill">New</span>
+    </a>
+
+    <div class="sb-section">Admin</div>
+    <a href="departments.html" class="sb-item"><span class="sb-icon">🏛</span>Departments</a>
+    <a href="users-roles.html" class="sb-item"><span class="sb-icon">👥</span>Users &amp; Roles</a>
+    <a href="settings.html" class="sb-item"><span class="sb-icon">⚙</span>Settings</a>
+
+    <div class="sb-user">
+      <div class="sb-user-av">A</div>
+      <div class="sb-user-info">
+        <div class="name">Arun Kumar</div>
+        <div class="role">Chief Compliance Officer</div>
+        <div class="sb-user-bank">ABC BANK</div>
+      </div>
+      <div class="sb-expand">⌄</div>
+    </div>
+  </div>
+
+  <!-- ══ MAIN ══════════════════════════════════════════════════════════= -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-greeting">
+        <div class="greet">Good Morning, Arun Kumar! 👋</div>
+        <div class="sub">ARIC 360 Command Center &nbsp;|&nbsp; Real-time Regulatory Intelligence. Autonomous Compliance.
+        </div>
+      </div>
+      <div class="topbar-search">
+        <svg width="13" height="13" fill="none" stroke="#64748b" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input placeholder="Search circulars, MAPs, departments…">
+        <span class="kbd">Ctrl+K</span>
+      </div>
+      <div class="tb-icon-btn">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+        <span>Alerts</span>
+        <div class="tb-notif">12</div>
+      </div>
+      <div class="tb-icon-btn">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        <span>Messages</span>
+      </div>
+      <div class="tb-icon-btn">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>Downloads</span>
+      </div>
+      <div class="tb-icon-btn">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
+        </svg>
+        <span>Live Feed</span>
+      </div>
+      <div class="tb-icon-btn">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path
+            d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 0 2h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1 0-2h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 10 4a2 2 0 0 1 2-2z" />
+        </svg>
+        <span>AI Assistant</span>
+      </div>
+      <div class="tb-user">
+        <div class="tb-user-av">AK</div>
+        <div class="tb-user-name">Chief Compliance Officer</div>
+        <svg width="12" height="12" fill="none" stroke="#94a3b8" stroke-width="2" viewBox="0 0 24 24">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- SUBBAR -->
+    <div class="subbar">
+      <div class="sync-dot"></div>
+      <span class="sync-text">Last Sync: 2 min ago</span>
+      <span class="subbar-sep">|</span>
+      <div class="date-range">
+        📅 01 May 2026 – 31 May 2026
+        <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </div>
+      <div class="filter-btn">⚙ Filters</div>
+    </div>
+
+    <!-- SCROLL AREA -->
+    <div class="scroll" id="scroll-area">
+
+      <!-- ── METRICS ── -->
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="mc-header">
+            <div class="mc-icon" style="background:rgba(59,130,246,0.15);">📄</div>
+            <div class="mc-label">Circulars Today</div>
+          </div>
+          <div class="mc-value" id="m-circulars">128</div>
+          <div class="mc-trend up">↑ 18% vs yesterday</div>
+          <canvas class="mc-sparkline" id="sp1"></canvas>
+        </div>
+        <div class="metric-card">
+          <div class="mc-header">
+            <div class="mc-icon" style="background:rgba(34,197,94,0.15);">⊕</div>
+            <div class="mc-label">New MAPs Created</div>
+          </div>
+          <div class="mc-value" id="m-newmaps">128</div>
+          <div class="mc-trend up">↑ 22% vs yesterday</div>
+          <canvas class="mc-sparkline" id="sp2"></canvas>
+        </div>
+        <div class="metric-card">
+          <div class="mc-header">
+            <div class="mc-icon" style="background:rgba(139,92,246,0.15);">📋</div>
+            <div class="mc-label">Open MAPs</div>
+          </div>
+          <div class="mc-value" id="m-openmaps">412</div>
+          <div class="mc-trend up">↑ 12% vs yesterday</div>
+          <canvas class="mc-sparkline" id="sp3"></canvas>
+        </div>
+        <div class="metric-card">
+          <div class="mc-header">
+            <div class="mc-icon" style="background:rgba(34,197,94,0.15);border-radius:50%;">◎</div>
+            <div class="mc-label">Compliance Score</div>
+          </div>
+          <div class="mc-value" style="color:#22c55e;" id="m-score">97.8%</div>
+          <div class="mc-trend up">↑ 3.6% vs last month</div>
+          <canvas class="mc-sparkline" id="sp4"></canvas>
+        </div>
+        <div class="metric-card">
+          <div class="mc-header">
+            <div class="mc-icon" style="background:rgba(239,68,68,0.15);">⚠</div>
+            <div class="mc-label">Penalty Exposure</div>
+          </div>
+          <div class="mc-value" style="color:#ef4444;font-size:1.2rem;" id="m-penalty">₹3.45 Cr</div>
+          <div class="mc-trend down">↑ 11% vs last month</div>
+          <canvas class="mc-sparkline" id="sp5"></canvas>
+        </div>
+        <div class="metric-card">
+          <div class="mc-header">
+            <div class="mc-icon" style="background:rgba(20,184,166,0.15);">🏛</div>
+            <div class="mc-label">Departments Active</div>
+          </div>
+          <div class="mc-value" id="m-depts">14 / 14</div>
+          <div class="mc-trend up" style="color:#22c55e;">100% responding</div>
+          <canvas class="mc-sparkline" id="sp6"></canvas>
+        </div>
+      </div>
+
+      <!-- ── MIDDLE ROW ── -->
+      <div class="middle-row">
+
+        <!-- Compliance Flow -->
+        <div class="card">
+          <div class="card-title">Compliance Flow – Agentic Workflow</div>
+          <div class="flow-steps">
+            <div class="flow-step">
+              <div class="flow-icon" style="background:rgba(59,130,246,0.15);">
+                📄<div class="flow-num">1</div>
+              </div>
+              <div class="flow-label">Circular Ingested</div>
+              <div class="flow-count">42</div>
+              <div class="flow-sub">Today</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-icon" style="background:rgba(139,92,246,0.15);">
+                🤖<div class="flow-num">2</div>
+              </div>
+              <div class="flow-label">AI Extracted (MAPs)</div>
+              <div class="flow-count">128</div>
+              <div class="flow-sub">Today</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-icon" style="background:rgba(234,179,8,0.15);">
+                👥<div class="flow-num">3</div>
+              </div>
+              <div class="flow-label">Assigned to Depts</div>
+              <div class="flow-count">412</div>
+              <div class="flow-sub">Open</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-icon" style="background:rgba(249,115,22,0.15);">
+                📤<div class="flow-num">4</div>
+              </div>
+              <div class="flow-label">Evidence Uploaded</div>
+              <div class="flow-count">276</div>
+              <div class="flow-sub">Open</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-icon" style="background:rgba(34,197,94,0.15);">
+                ✅<div class="flow-num">5</div>
+              </div>
+              <div class="flow-label">Validated (Pass)</div>
+              <div class="flow-count">198</div>
+              <div class="flow-sub">Pass</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-icon" style="background:rgba(20,184,166,0.15);">
+                📦<div class="flow-num">6</div>
+              </div>
+              <div class="flow-label">Audit Ready</div>
+              <div class="flow-count">56</div>
+              <div class="flow-sub">Ready</div>
+            </div>
+          </div>
+          <button class="workflow-btn" onclick="window.location.href='maps.html'">View full workflow →</button>
+        </div>
+
+        <!-- Live Regulatory Feed -->
+        <div class="card">
+          <div class="card-title">Live Regulatory Feed <a href="regulatory.html">View all</a></div>
+          <div id="live-feed">
+            <div class="feed-item">
+              <div class="feed-time">10:20 AM</div>
+              <span class="feed-badge badge-rbi">RBI</span>
+              <div class="feed-text"><strong>RBI issued new circular</strong> DBR/2026-27/45 – KYC Amendment</div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-time">10:12 AM</div>
+              <span class="feed-badge badge-sebi">SEBI</span>
+              <div class="feed-text"><strong>SEBI circular updated</strong> SEBI/HO/MIRSD/MIRSD-PoD/P/CIR/2026</div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-time">10:05 AM</div>
+              <span class="feed-badge badge-ai">AI</span>
+              <div class="feed-text"><strong>Claude AI extracted 5 MAPs</strong> from DBR/2026-27/45</div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-time">10:02 AM</div>
+              <span class="feed-badge badge-task">TASK</span>
+              <div class="feed-text">Tasks assigned to 4 departments: IT, Risk, Operations, Branch Banking</div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-time">09:55 AM</div>
+              <span class="feed-badge badge-evidence">EV</span>
+              <div class="feed-text">Evidence uploaded by Risk Dept – KYC Policy Document v2.1</div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-time">09:48 AM</div>
+              <span class="feed-badge badge-pass">PASS</span>
+              <div class="feed-text">Evidence validation completed – 3 Pass, 1 Partial, 0 Fail</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Risk Heatmap -->
+        <div class="card">
+          <div class="card-title">Risk Heatmap (MAPs) <a href="risk-heatmap.html">View full heatmap</a></div>
+          <table class="heatmap-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th style="color:#ef4444;">Critical</th>
+                <th style="color:#f97316;">High</th>
+                <th style="color:#eab308;">Medium</th>
+                <th style="color:#22c55e;">Low</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Overdue</td>
+                <td class="hc-red">8</td>
+                <td class="hc-red">14</td>
+                <td class="hc-orange">6</td>
+                <td class="hc-yellow">2</td>
+              </tr>
+              <tr>
+                <td>Due in 1-7 days</td>
+                <td class="hc-red">12</td>
+                <td class="hc-orange">28</td>
+                <td class="hc-yellow">18</td>
+                <td class="hc-green">6</td>
+              </tr>
+              <tr>
+                <td>Due in 8-30 days</td>
+                <td class="hc-orange">10</td>
+                <td class="hc-orange">32</td>
+                <td class="hc-yellow">45</td>
+                <td class="hc-green">22</td>
+              </tr>
+              <tr>
+                <td>Due in 30+ days</td>
+                <td class="hc-yellow">4</td>
+                <td class="hc-yellow">12</td>
+                <td class="hc-green">28</td>
+                <td class="hc-green">36</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="heatmap-summary">
+            <div class="hs-item">
+              <div class="hs-label">Total Overdue</div>
+              <div class="hs-value" style="color:#ef4444;">22</div>
+            </div>
+            <div class="hs-item">
+              <div class="hs-label">High Risk MAPs</div>
+              <div class="hs-value" style="color:#f97316;">64</div>
+            </div>
+            <div class="hs-item">
+              <div class="hs-label">Medium Risk</div>
+              <div class="hs-value" style="color:#eab308;">63</div>
+            </div>
+            <div class="hs-item">
+              <div class="hs-label">Low Risk MAPs</div>
+              <div class="hs-value" style="color:#22c55e;">66</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── LOWER ROW 1 ── -->
+      <div class="lower1">
+
+        <!-- MAPs by Dept -->
+        <div class="card">
+          <div class="card-title">MAPs by Department <a href="maps.html">View all</a></div>
+          <div class="donut-wrap">
+            <canvas id="donut-chart"></canvas>
+            <div class="donut-center">
+              <div class="donut-total">412</div>
+              <div class="donut-lbl">Total MAPs</div>
+            </div>
+          </div>
+          <div id="dept-legend">
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#3b82f6;"></div>Compliance<span
+                class="legend-val">112</span><span class="legend-pct">(27.18%)</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#ef4444;"></div>Risk<span class="legend-val">88</span><span
+                class="legend-pct">(21.36%)</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#22c55e;"></div>IT<span class="legend-val">76</span><span
+                class="legend-pct">(18.45%)</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#f97316;"></div>Operations<span
+                class="legend-val">54</span><span class="legend-pct">(13.11%)</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#8b5cf6;"></div>Legal<span class="legend-val">45</span><span
+                class="legend-pct">(10.93%)</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#eab308;"></div>HR<span class="legend-val">24</span><span
+                class="legend-pct">(5.83%)</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#64748b;"></div>Others<span class="legend-val">16</span><span
+                class="legend-pct">(3.88%)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- India Map -->
+        <div class="card" style="position:relative; overflow:hidden; padding:0;">
+          <div class="card-title" style="padding:14px 14px 0;">India – Branch Compliance <a
+              href="branch-compliance.html">View all branches</a></div>
+          <div style="width:100%; display:flex; justify-content:center; align-items:center;">
+            <img src="img/india-map.png" alt="India Branch Compliance Map"
+              style="width:100%; height:auto; border-radius:0 0 10px 10px; object-fit:cover;" />
+          </div>
+        </div>
+
+        <!-- Department Health -->
+        <div class="card">
+          <div class="card-title">Department Health <a href="departments.html">View all</a></div>
+          <div
+            style="display:flex;gap:6px;font-size:0.6rem;color:var(--muted);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border);">
+            <span style="width:90px;">Department</span>
+            <span style="width:36px;">Score</span>
+            <span style="flex:1;">Trend</span>
+            <span style="width:50px;">Sparkline</span>
+            <span style="width:26px;text-align:right;">MAPs</span>
+          </div>
+          <div id="dept-health-list">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ── LOWER ROW 2 ── -->
+      <div class="lower2">
+
+        <!-- Upload -->
+        <div class="card">
+          <div class="card-title">Upload &amp; Process Documents</div>
+          <div class="dropzone" onclick="window.location.href='upload-circular.html'">
+            <div class="drop-icon">☁️</div>
+            <div class="drop-text">Drag &amp; drop files here or click to browse</div>
+            <div class="drop-sub">Supports: PDF, DOCX, XLSX, TXT<br>(Max 50MB per file)</div>
+          </div>
+        </div>
+
+        <!-- Processing Queue -->
+        <div class="card">
+          <div class="card-title">Processing Queue <a href="process-files.html">View all</a></div>
+          <div class="queue-item">
+            <div class="q-icon" style="background:rgba(59,130,246,0.15);color:#3b82f6;">PDF</div>
+            <div class="q-info">
+              <div class="q-name">RBI_DBR_KYC_Amendment_2026.pdf</div>
+              <div class="q-meta">Uploaded by Arun N. • 10:20 AM</div>
+              <div class="q-progress">
+                <div class="q-progress-fill" style="width:65%;background:linear-gradient(90deg,#3b82f6,#6366f1);"></div>
+              </div>
+            </div>
+            <div class="q-status st-processing">Processing</div>
+          </div>
+          <div class="queue-item">
+            <div class="q-icon" style="background:rgba(34,197,94,0.15);color:#22c55e;">PDF</div>
+            <div class="q-info">
+              <div class="q-name">SEBI_Circular_Update_May2026.pdf</div>
+              <div class="q-meta">Uploaded by Priya N. • 10:10 AM</div>
+              <div class="q-progress">
+                <div class="q-progress-fill" style="width:100%;background:#22c55e;"></div>
+              </div>
+            </div>
+            <div class="q-status st-done">✓ Completed</div>
+          </div>
+          <div class="queue-item">
+            <div class="q-icon" style="background:rgba(249,115,22,0.15);color:#f97316;">DOC</div>
+            <div class="q-info">
+              <div class="q-name">Internal_Policy_Updates.docx</div>
+              <div class="q-meta">Uploaded by Rajesh M.</div>
+            </div>
+            <div class="q-status st-queued">Queued</div>
+          </div>
+          <div class="queue-item">
+            <div class="q-icon" style="background:rgba(239,68,68,0.15);color:#ef4444;">XLS</div>
+            <div class="q-info">
+              <div class="q-name">Branch_Audit_Report_May.xlsx</div>
+              <div class="q-meta">Kavitha S. • 10:15 AM</div>
+            </div>
+            <div class="q-status st-failed">✗ Failed</div>
+          </div>
+        </div>
+
+        <!-- Compliance Reports -->
+        <div class="card">
+          <div class="card-title">Compliance Reports <a href="compliance-reports.html">View all</a></div>
+          <div class="report-item">
+            <div class="r-icon" style="background:rgba(239,68,68,0.15);">📄</div>
+            <div class="r-info">
+              <div class="r-name">RBI Audit Pack – May 2026</div>
+              <div class="r-meta">Generated on 01 May 2026 • 10:50 AM</div>
+            </div>
+            <div class="r-dl">⬇ Download</div>
+          </div>
+          <div class="report-item">
+            <div class="r-icon" style="background:rgba(59,130,246,0.15);">📄</div>
+            <div class="r-info">
+              <div class="r-name">SEBI Compliance Report – Q1 2026</div>
+              <div class="r-meta">Generated on 01 May 2026 • 9:30 AM</div>
+            </div>
+            <div class="r-dl">⬇ Download</div>
+          </div>
+          <div class="report-item">
+            <div class="r-icon" style="background:rgba(34,197,94,0.15);">📄</div>
+            <div class="r-info">
+              <div class="r-name">Branch Compliance Summary</div>
+              <div class="r-meta">Generated on 01 May 2026 • 8:45 AM</div>
+            </div>
+            <div class="r-dl">⬇ Download</div>
+          </div>
+          <div class="report-item">
+            <div class="r-icon" style="background:rgba(249,115,22,0.15);">📄</div>
+            <div class="r-info">
+              <div class="r-name">Risk &amp; Penalty Exposure Report</div>
+              <div class="r-meta">Generated on 01 May 2026 • 10:15 AM</div>
+            </div>
+            <div class="r-dl">⬇ Download</div>
+          </div>
+        </div>
+
+        <!-- AI Chat -->
+        <div class="card">
+          <div class="card-title">AI Assistant (Ask ARIC) <a href="#">View all</a></div>
+          <div class="chat-msgs" id="chat-msgs">
+            <div class="chat-msg ai">How can I help you today?</div>
+          </div>
+          <div class="chat-chips">
+            <div class="chip" onclick="quickChat('Summarise this circular')">Summarise this circular</div>
+            <div class="chip" onclick="quickChat('Generate audit pack')">Generate audit pack</div>
+            <div class="chip" onclick="quickChat('Which MAPs are due tomorrow?')">Which MAPs are due tomorrow?</div>
+            <div class="chip" onclick="quickChat('Show conflicts')">Show conflicts</div>
+            <div class="chip" onclick="quickChat('Penalty exposure report')">Penalty exposure report</div>
+            <div class="chip" onclick="quickChat('Explain this regulation')">Explain this regulation</div>
+          </div>
+          <div class="chat-input-row">
+            <input class="chat-input" id="chat-input" placeholder="Ask anything…"
+              onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="chat-send" onclick="sendChat()">➤</button>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+          <div class="card-title">Quick Actions</div>
+          <div class="qa-grid">
+            <div class="qa-btn" onclick="window.location.href='upload-circular.html'">
+              <div class="qa-icon">📤</div>
+              <div class="qa-label">Load Circular</div>
+            </div>
+            <div class="qa-btn" onclick="window.location.href='process-files.html'">
+              <div class="qa-icon">⚙</div>
+              <div class="qa-label">Process Files</div>
+            </div>
+            <div class="qa-btn" onclick="window.location.href='audit-pack.html'">
+              <div class="qa-icon">🗂</div>
+              <div class="qa-label">Generate Audit Pack</div>
+            </div>
+            <div class="qa-btn" onclick="window.location.href='evidence-hub.html'">
+              <div class="qa-icon">📁</div>
+              <div class="qa-label">Evidence Portal</div>
+            </div>
+            <div class="qa-btn" onclick="window.location.href='maps.html'">
+              <div class="qa-icon">📋</div>
+              <div class="qa-label">View All MAPs</div>
+            </div>
+            <div class="qa-btn" onclick="window.location.href='analytics.html'">
+              <div class="qa-icon">📊</div>
+              <div class="qa-label">Reports Heatmap</div>
+            </div>
+            <div class="qa-btn" onclick="window.location.href='departments.html'">
+              <div class="qa-icon">🏛</div>
+              <div class="qa-label">Department View</div>
+            </div>
+            <div class="qa-btn" onclick="exportDashboard()">
+              <div class="qa-icon">📥</div>
+              <div class="qa-label">Export Dashboard</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /scroll -->
+
+    <!-- STATUS BAR -->
+    <div class="statusbar">
+      <div class="sb-stat">
+        <div class="sb-dot green"></div>API Gateway &nbsp;<span style="color:#22c55e;font-weight:600;">Online</span>
+      </div>
+      <div class="sb-stat">
+        <div class="sb-dot green"></div>Gemini AI &nbsp;<span style="color:#22c55e;font-weight:600;">Healthy</span>
+      </div>
+      <div class="sb-stat">
+        <div class="sb-dot green"></div>GPT-4 &nbsp;<span style="color:#22c55e;font-weight:600;">Healthy</span>
+      </div>
+      <div class="sb-stat">
+        <div class="sb-dot green"></div>Scheduler (Celery) &nbsp;<span
+          style="color:#22c55e;font-weight:600;">Running</span>
+      </div>
+      <div class="sb-stat">
+        <div class="sb-dot green"></div>Redis &nbsp;<span style="color:#22c55e;font-weight:600;">Running</span>
+      </div>
+      <div class="sb-stat">
+        <div class="sb-dot green"></div>PostgreSQL &nbsp;<span style="color:#22c55e;font-weight:600;">Healthy</span>
+      </div>
+      <div class="sb-copy">© 2026 ARIC 360 by ABC Bank. All rights reserved.</div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    // ── Sparklines ────────────────────────────────────────────────────────────────
+    function mkSparkline(id, data, color) {
+      const ctx = document.getElementById(id);
+      if (!ctx) return;
+      new Chart(ctx, {
+        type: 'line',
+        data: { labels: data.map((_, i) => i), datasets: [{ data, borderColor: color, tension: 0.4, pointRadius: 0, borderWidth: 1.5, fill: true, backgroundColor: color.replace('1)', '0.1)') }] },
+        options: { plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: false } }, animation: { duration: 1000 } }
+      });
+    }
+    mkSparkline('sp1', [80, 90, 85, 110, 105, 115, 120, 128], 'rgba(59,130,246,1)');
+    mkSparkline('sp2', [60, 75, 70, 90, 88, 100, 110, 128], 'rgba(34,197,94,1)');
+    mkSparkline('sp3', [350, 360, 380, 390, 400, 405, 408, 412], 'rgba(139,92,246,1)');
+    mkSparkline('sp4', [94, 95, 95.5, 96, 96.5, 97, 97.5, 97.8], 'rgba(34,197,94,1)');
+    mkSparkline('sp5', [2.8, 3.0, 3.1, 3.2, 3.3, 3.35, 3.40, 3.45], 'rgba(239,68,68,1)');
+    mkSparkline('sp6', [12, 13, 13, 14, 14, 14, 14, 14], 'rgba(20,184,166,1)');
+
+    // ── Donut Chart ───────────────────────────────────────────────────────────────
+    new Chart(document.getElementById('donut-chart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Compliance', 'Risk', 'IT', 'Operations', 'Legal', 'HR', 'Others'],
+        datasets: [{
+          data: [112, 88, 76, 54, 45, 24, 16],
+          backgroundColor: ['#3b82f6', '#ef4444', '#22c55e', '#f97316', '#8b5cf6', '#eab308', '#64748b'],
+          borderWidth: 0, hoverOffset: 4
+        }]
+      },
+      options: {
+        cutout: '72%',
+        plugins: { legend: { display: false } },
+        animation: { animateRotate: true, duration: 1200 }
+      }
+    });
+
+    // ── Department Health ─────────────────────────────────────────────────────────
+    const deptData = [
+      { name: 'Compliance', score: 98, trend: 'up', maps: 32 },
+      { name: 'Risk', score: 87, trend: 'dn', maps: 74 },
+      { name: 'IT', score: 94, trend: 'up', maps: 48 },
+      { name: 'Operations', score: 91, trend: 'up', maps: 63 },
+      { name: 'Legal', score: 76, trend: 'dn', maps: 41 },
+      { name: 'HR', score: 85, trend: 'up', maps: 28 },
+      { name: 'Branch Banking', score: 93, trend: 'up', maps: 54 },
+    ];
+    const deptColors = { up: '#22c55e', dn: '#ef4444' };
+    const deptList = document.getElementById('dept-health-list');
+    deptData.forEach(d => {
+      const color = d.score >= 90 ? '#22c55e' : d.score >= 75 ? '#eab308' : '#ef4444';
+      const trendIcon = d.trend === 'up' ? '↗' : '↘';
+      const trendColor = d.trend === 'up' ? '#22c55e' : '#ef4444';
+      deptList.innerHTML += `
+  <div class="dept-row">
+    <div class="dept-name">${d.name}</div>
+    <div class="dept-pct" style="color:${color}">${d.score}%</div>
+    <div class="dept-bar"><div class="dept-bar-fill" style="width:${d.score}%;background:${color};"></div></div>
+    <div class="dept-spark"><canvas id="dsp-${d.name.replace(' ', '')}"></canvas></div>
+    <div style="font-size:0.7rem;color:${trendColor};width:18px;text-align:center;">${trendIcon}</div>
+    <div class="dept-maps">${d.maps}</div>
+  </div>`;
+    });
+    // Render dept sparklines
+    deptData.forEach(d => {
+      const id = `dsp-${d.name.replace(' ', '')}`;
+      const base = d.score;
+      const sparkData = [base - 8, base - 5, base - 3, base - 6, base - 2, base - 1, base].map(v => Math.max(0, v));
+      const color = d.trend === 'up' ? '#22c55e' : '#ef4444';
+      const ctx = document.getElementById(id);
+      if (ctx) new Chart(ctx, {
+        type: 'line',
+        data: { labels: sparkData.map((_, i) => i), datasets: [{ data: sparkData, borderColor: color, tension: 0.4, pointRadius: 0, borderWidth: 1.2, fill: false }] },
+        options: { plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: false } }, animation: { duration: 0 } }
+      });
+    });
+
+    // ── Load real API data ────────────────────────────────────────────────────────
+    async function loadDashboard() {
+      try {
+        const stats = await api.getDashboardStats();
+        if (stats.total_circulars) document.getElementById('m-circulars').textContent = stats.total_circulars;
+        if (stats.total_maps) {
+          document.getElementById('m-newmaps').textContent = stats.total_maps;
+          document.getElementById('m-openmaps').textContent = stats.total_maps;
+        }
+        if (stats.compliance_score) document.getElementById('m-score').textContent = stats.compliance_score + '%';
+        if (stats.total_penalty_exposure) {
+          const crore = (stats.total_penalty_exposure / 100).toFixed(2);
+          document.getElementById('m-penalty').textContent = '₹' + crore + ' Cr';
+        }
+        if (stats.active_departments) document.getElementById('m-depts').textContent = stats.active_departments + ' / ' + stats.active_departments;
+      } catch (e) { console.log('Using demo stats'); }
+
+      try {
+        const feed = await api.getActivityFeed(6);
+        if (feed && feed.length) {
+          const feedEl = document.getElementById('live-feed');
+          feedEl.innerHTML = feed.map(f => {
+            const actionColors = { CIRCULAR_DETECTED: 'badge-rbi', AI_PROCESS: 'badge-ai', LOGIN: 'badge-evidence', EVIDENCE_UPLOAD: 'badge-task', EVIDENCE_VALIDATE: 'badge-pass', MAP_STATUS_UPDATE: 'badge-sebi' };
+            const badge = actionColors[f.action] || 'badge-ai';
+            const time = f.timestamp ? new Date(f.timestamp).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '—';
+            return `<div class="feed-item">
+          <div class="feed-time">${time}</div>
+          <span class="feed-badge ${badge}">${f.action.split('_')[0]}</span>
+          <div class="feed-text">${f.details || f.action}</div>
+        </div>`;
+          }).join('');
+        }
+      } catch (e) { }
+    }
+    loadDashboard();
+
+    // ── AI Chat ───────────────────────────────────────────────────────────────────
+    function appendMsg(text, who) {
+      const msgs = document.getElementById('chat-msgs');
+      const div = document.createElement('div');
+      div.className = `chat-msg ${who}`;
+      div.textContent = text;
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+    async function sendChat() {
+      const input = document.getElementById('chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = '';
+      appendMsg(msg, 'user');
+      appendMsg('Thinking…', 'ai');
+      const reply = await api.chat(msg);
+      const msgs = document.getElementById('chat-msgs');
+      msgs.lastChild.textContent = reply;
+    }
+    function quickChat(msg) {
+      document.getElementById('chat-input').value = msg;
+      sendChat();
+    }
+    function exportDashboard() {
+      alert('Dashboard export feature: generates a PDF snapshot of all KPIs. Coming soon!');
+    }
+
+
+
+  </script>
+</body>
+
+</html>

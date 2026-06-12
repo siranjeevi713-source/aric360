@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .settings-section { background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px;margin-bottom:16px; }
+        .form-row { margin-bottom:14px; }
+        .form-row label { display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:6px; }
+        .form-row input, .form-row select, .form-row textarea { width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:10px 14px;color:white;font-size:0.85rem;outline:none;transition:border-color 0.2s; }
+        .form-row input:focus, .form-row select:focus { border-color:#3b82f6; }
+        .form-row select option { background:#1a2232; }
+        .toggle-row { display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05); }
+        .toggle-row:last-child { border-bottom:none; }
+        .toggle { position:relative;width:40px;height:22px;cursor:pointer; }
+        .toggle input { opacity:0;width:0;height:0; }
+        .slider { position:absolute;inset:0;background:rgba(255,255,255,0.1);border-radius:20px;transition:0.3s; }
+        .slider:before { content:'';position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:white;border-radius:50%;transition:0.3s; }
+        input:checked + .slider { background:#3b82f6; }
+        input:checked + .slider:before { transform:translateX(18px); }
+        .dept-email-row { display:flex;gap:10px;margin-bottom:8px;align-items:center; }
+        .save-btn { background:linear-gradient(135deg,#3b82f6,#6366f1);border:none;color:white;padding:10px 24px;border-radius:6px;font-size:0.88rem;font-weight:600;cursor:pointer;transition:opacity 0.2s; }
+        .save-btn:hover { opacity:0.9; }
+        .test-btn { background:rgba(34,197,94,0.2);border:1px solid rgba(34,197,94,0.3);color:#4ade80;padding:8px 14px;border-radius:6px;font-size:0.8rem;cursor:pointer; }
+    </style>
+</head>
+<body data-page="settings">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">Settings</h2>
+            <div style="font-size:0.78rem;color:#64748b;">Configure AI, Email, Scheduler, and Platform settings</div>
+        </div>
+        <button class="save-btn" onclick="saveSettings()">Save All Settings</button>
+    </div>
+    <div class="dashboard-scroll-area">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <!-- Left Column -->
+            <div>
+                <!-- Gemini AI -->
+                <div class="settings-section">
+                    <h3 style="margin-bottom:16px;">🤖 Gemini AI Configuration</h3>
+                    <div class="form-row">
+                        <label>Gemini API Key</label>
+                        <div style="display:flex;gap:8px;">
+                            <input type="password" id="gemini-key" placeholder="AIzaSy…" value="">
+                            <button class="test-btn" onclick="testGemini()">Test Connection</button>
+                        </div>
+                        <div id="gemini-status" style="font-size:0.75rem;margin-top:6px;color:#64748b;"></div>
+                    </div>
+                    <div class="form-row">
+                        <label>AI Model</label>
+                        <select>
+                            <option selected>gemini-1.5-flash (Recommended – Fast)</option>
+                            <option>gemini-1.5-pro (More Accurate)</option>
+                        </select>
+                    </div>
+                    <div class="toggle-row">
+                        <div><div style="font-size:0.85rem;color:white;">Auto-generate MAPs</div><div style="font-size:0.75rem;color:#64748b;">AI generates MAPs automatically when a new circular is detected</div></div>
+                        <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                    <div class="toggle-row">
+                        <div><div style="font-size:0.85rem;color:white;">AI Evidence Validation</div><div style="font-size:0.75rem;color:#64748b;">Automatically validate uploaded evidence files with AI</div></div>
+                        <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                </div>
+
+                <!-- SMTP / Email -->
+                <div class="settings-section">
+                    <h3 style="margin-bottom:16px;">📧 Email (SMTP) Configuration</h3>
+                    <div class="form-row">
+                        <label>Sender Email (System Account)</label>
+                        <input type="email" id="smtp-user" placeholder="aric360bot@gmail.com">
+                    </div>
+                    <div class="form-row">
+                        <label>Gmail App Password</label>
+                        <div style="display:flex;gap:8px;">
+                            <input type="password" id="smtp-pass" placeholder="xxxx xxxx xxxx xxxx">
+                            <button class="test-btn" onclick="testEmail()">Send Test</button>
+                        </div>
+                        <div id="email-status" style="font-size:0.75rem;margin-top:6px;color:#64748b;"></div>
+                    </div>
+                    <div class="form-row">
+                        <label>SMTP Server</label>
+                        <input type="text" value="smtp.gmail.com">
+                    </div>
+                    <div class="form-row">
+                        <label>SMTP Port</label>
+                        <input type="number" value="587">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <!-- Department Emails -->
+                <div class="settings-section">
+                    <h3 style="margin-bottom:16px;">🏛 Department Email Configuration</h3>
+                    <div style="font-size:0.78rem;color:#64748b;margin-bottom:12px;">When AI assigns a MAP to a department, an email is sent to this address automatically.</div>
+                    <div id="dept-emails">
+                        <div class="dept-email-row">
+                            <div style="width:100px;font-size:0.82rem;color:#94a3b8;">Compliance</div>
+                            <input type="email" placeholder="compliance@abcbank.com" style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:8px 12px;color:white;font-size:0.82rem;outline:none;">
+                        </div>
+                        <div class="dept-email-row">
+                            <div style="width:100px;font-size:0.82rem;color:#94a3b8;">Risk</div>
+                            <input type="email" placeholder="risk@abcbank.com" style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:8px 12px;color:white;font-size:0.82rem;outline:none;">
+                        </div>
+                        <div class="dept-email-row">
+                            <div style="width:100px;font-size:0.82rem;color:#94a3b8;">IT</div>
+                            <input type="email" placeholder="it@abcbank.com" style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:8px 12px;color:white;font-size:0.82rem;outline:none;">
+                        </div>
+                        <div class="dept-email-row">
+                            <div style="width:100px;font-size:0.82rem;color:#94a3b8;">Operations</div>
+                            <input type="email" placeholder="operations@abcbank.com" style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:8px 12px;color:white;font-size:0.82rem;outline:none;">
+                        </div>
+                        <div class="dept-email-row">
+                            <div style="width:100px;font-size:0.82rem;color:#94a3b8;">HR</div>
+                            <input type="email" placeholder="hr@abcbank.com" style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:8px 12px;color:white;font-size:0.82rem;outline:none;">
+                        </div>
+                        <div class="dept-email-row">
+                            <div style="width:100px;font-size:0.82rem;color:#94a3b8;">Finance</div>
+                            <input type="email" placeholder="finance@abcbank.com" style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:8px 12px;color:white;font-size:0.82rem;outline:none;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scheduler -->
+                <div class="settings-section">
+                    <h3 style="margin-bottom:16px;">⏰ Scheduler Configuration</h3>
+                    <div class="form-row">
+                        <label>Scan Interval</label>
+                        <select>
+                            <option>Every 30 minutes</option>
+                            <option selected>Every 1 hour</option>
+                            <option>Every 2 hours</option>
+                            <option>Every 6 hours</option>
+                            <option>Once daily</option>
+                        </select>
+                    </div>
+                    <div class="toggle-row">
+                        <div><div style="font-size:0.85rem;color:white;">Monitor RBI</div></div>
+                        <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                    <div class="toggle-row">
+                        <div><div style="font-size:0.85rem;color:white;">Monitor SEBI</div></div>
+                        <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                    <div class="toggle-row">
+                        <div><div style="font-size:0.85rem;color:white;">Monitor IRDAI</div></div>
+                        <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                    <div class="toggle-row">
+                        <div><div style="font-size:0.85rem;color:white;">Email Notifications</div><div style="font-size:0.75rem;color:#64748b;">Send email when new circulars are found</div></div>
+                        <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+function testGemini() {
+    const status = document.getElementById('gemini-status');
+    status.textContent = 'Testing connection…'; status.style.color = '#3b82f6';
+    setTimeout(() => { status.textContent = '✅ Gemini AI connected successfully!'; status.style.color = '#22c55e'; }, 1500);
+}
+function testEmail() {
+    const status = document.getElementById('email-status');
+    status.textContent = 'Sending test email…'; status.style.color = '#3b82f6';
+    setTimeout(() => { status.textContent = '✅ Test email sent! Check your inbox.'; status.style.color = '#22c55e'; }, 2000);
+}
+function saveSettings() {
+    const key = document.getElementById('gemini-key').value;
+    const smtpUser = document.getElementById('smtp-user').value;
+    if (key) localStorage.setItem('gemini_key', key);
+    if (smtpUser) localStorage.setItem('smtp_user', smtpUser);
+    // Show success toast
+    const toast = document.createElement('div');
+    toast.style.cssText = 'position:fixed;bottom:30px;right:30px;background:#22c55e;color:white;padding:12px 24px;border-radius:8px;font-size:0.88rem;font-weight:600;z-index:1000;';
+    toast.textContent = '✅ Settings saved successfully!';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – MAPs Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .map-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:16px;margin-bottom:10px;transition:all 0.2s;cursor:pointer;}
+        .map-card:hover{border-color:rgba(59,130,246,0.3);background:rgba(59,130,246,0.04);}
+        .map-card.border-critical{border-left:3px solid #ef4444;}
+        .map-card.border-high{border-left:3px solid #f97316;}
+        .map-card.border-medium{border-left:3px solid #eab308;}
+        .map-card.border-low{border-left:3px solid #22c55e;}
+        .stat-pill{padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:600;}
+        .risk-critical{background:rgba(239,68,68,0.2);color:#f87171;}
+        .risk-high{background:rgba(249,115,22,0.2);color:#fb923c;}
+        .risk-medium{background:rgba(234,179,8,0.2);color:#facc15;}
+        .risk-low{background:rgba(34,197,94,0.2);color:#4ade80;}
+        .status-pending{background:rgba(249,115,22,0.15);color:#fb923c;}
+        .status-progress{background:rgba(59,130,246,0.2);color:#60a5fa;}
+        .status-done{background:rgba(34,197,94,0.2);color:#4ade80;}
+        .status-overdue{background:rgba(239,68,68,0.2);color:#f87171;}
+        .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;align-items:center;justify-content:center;}
+        .modal.open{display:flex;}
+        .modal-box{background:#1a2232;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:28px;width:90%;max-width:600px;max-height:85vh;overflow-y:auto;}
+    </style>
+</head>
+<body data-page="maps">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">MAPs Dashboard</h2>
+            <div style="font-size:0.78rem;color:#64748b;">Monitor all AI-generated Mandatory Action Plans across departments</div>
+        </div>
+        <button onclick="window.location.href='upload-circular.html'" style="background:linear-gradient(135deg,#3b82f6,#6366f1);border:none;color:white;padding:8px 16px;border-radius:6px;font-size:0.82rem;cursor:pointer;font-weight:600;">+ Generate New MAPs</button>
+    </div>
+    <div class="dashboard-scroll-area">
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px;">
+            <div class="card" style="padding:14px;text-align:center;cursor:pointer;" onclick="filterMaps('all')"><div style="font-size:1.8rem;font-weight:800;color:white;">412</div><div style="font-size:0.75rem;color:#64748b;margin-top:4px;">Total MAPs</div></div>
+            <div class="card" style="padding:14px;text-align:center;cursor:pointer;border-color:rgba(239,68,68,0.3);" onclick="filterMaps('overdue')"><div style="font-size:1.8rem;font-weight:800;color:#ef4444;">22</div><div style="font-size:0.75rem;color:#64748b;margin-top:4px;">Overdue</div></div>
+            <div class="card" style="padding:14px;text-align:center;cursor:pointer;" onclick="filterMaps('pending')"><div style="font-size:1.8rem;font-weight:800;color:#f97316;">112</div><div style="font-size:0.75rem;color:#64748b;margin-top:4px;">Pending</div></div>
+            <div class="card" style="padding:14px;text-align:center;cursor:pointer;" onclick="filterMaps('progress')"><div style="font-size:1.8rem;font-weight:800;color:#3b82f6;">80</div><div style="font-size:0.75rem;color:#64748b;margin-top:4px;">In Progress</div></div>
+            <div class="card" style="padding:14px;text-align:center;cursor:pointer;" onclick="filterMaps('completed')"><div style="font-size:1.8rem;font-weight:800;color:#22c55e;">198</div><div style="font-size:0.75rem;color:#64748b;margin-top:4px;">Completed</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;padding:14px;">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:7px 12px;flex:1;min-width:200px;">
+                    <svg width="13" height="13" fill="none" stroke="#64748b" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input id="map-search" style="background:transparent;border:none;outline:none;color:#94a3b8;font-size:0.82rem;width:100%;" placeholder="Search MAPs…" oninput="filterMaps('search')">
+                </div>
+                <select id="filter-dept" onchange="filterMaps('dept')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:8px 12px;color:#94a3b8;font-size:0.82rem;outline:none;">
+                    <option value="">All Departments</option>
+                    <option>Compliance</option><option>Risk</option><option>IT</option><option>Operations</option><option>Legal</option><option>HR</option><option>Finance</option>
+                </select>
+                <select id="filter-risk" onchange="filterMaps('risk')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:8px 12px;color:#94a3b8;font-size:0.82rem;outline:none;">
+                    <option value="">All Risk Levels</option>
+                    <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="maps-list"></div>
+    </div>
+</div>
+
+<div class="modal" id="map-modal">
+    <div class="modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <div><div style="font-size:0.75rem;color:#3b82f6;font-weight:600;" id="m-id">MAP-001</div><h3 style="color:white;margin-top:4px;" id="m-title"></h3></div>
+            <button onclick="document.getElementById('map-modal').classList.remove('open')" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:1.2rem;">✕</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;" id="m-meta"></div>
+        <div style="margin-bottom:14px;"><div style="font-size:0.78rem;color:#64748b;margin-bottom:6px;">AI Obligation Description</div><div id="m-desc" style="font-size:0.85rem;color:#94a3b8;background:rgba(0,0,0,0.2);border-radius:8px;padding:12px;line-height:1.6;"></div></div>
+        <div style="margin-bottom:14px;"><div style="font-size:0.78rem;color:#64748b;margin-bottom:6px;">Required Evidence</div><div id="m-evidence" style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:6px;padding:10px;font-size:0.85rem;color:#60a5fa;"></div></div>
+        <div style="display:flex;gap:10px;">
+            <button onclick="window.location.href='my-tasks.html'" style="flex:1;background:linear-gradient(135deg,#3b82f6,#6366f1);border:none;color:white;padding:10px;border-radius:6px;font-weight:600;cursor:pointer;">Upload Evidence</button>
+            <button onclick="document.getElementById('map-modal').classList.remove('open')" style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:10px;border-radius:6px;cursor:pointer;">Close</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+let MAPS_DATA = [];
+
+async function fetchRealMaps() {
+    try {
+        const rawMaps = await api.getMAPs();
+        if (rawMaps && rawMaps.length > 0) {
+            MAPS_DATA = rawMaps.map(m => ({
+                id: m.map_id_str,
+                title: m.title,
+                dept: m.department ? m.department.name : 'Unassigned',
+                risk: m.risk_score,
+                status: m.status.toLowerCase().replace(' ', ''),
+                source: 'AI Processed',
+                circular: 'CIRCULAR-' + m.circular_id,
+                deadline: m.deadline_days + ' Days',
+                evidence: m.evidence_required,
+                desc: m.description
+            }));
+        }
+    } catch (e) {
+        console.error('Failed to load real MAPs', e);
+    }
+}
+
+function renderMaps(data) {
+    const cont = document.getElementById('maps-list');
+    if (!data.length){cont.innerHTML='<div style="text-align:center;padding:40px;color:#64748b;">No MAPs found.</div>';return;}
+    const riskClasses={Critical:'risk-critical',High:'risk-high',Medium:'risk-medium',Low:'risk-low'};
+    const statusClasses={overdue:'status-overdue',progress:'status-progress',completed:'status-done',pending:'status-pending'};
+    const statusLabels={overdue:'⚠ Overdue',progress:'⚙ In Progress',completed:'✅ Completed',pending:'⏳ Pending'};
+    const borderClasses={Critical:'border-critical',High:'border-high',Medium:'border-medium',Low:'border-low'};
+    cont.innerHTML=data.map(m=>`
+    <div class="map-card ${borderClasses[m.risk]}" onclick="openMap('${m.id}')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+            <div style="flex:1;"><div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;"><span style="color:#3b82f6;font-size:0.75rem;font-weight:600;">${m.id}</span><span class="stat-pill ${riskClasses[m.risk]}">${m.risk}</span><span class="stat-pill" style="background:rgba(255,255,255,0.07);color:#94a3b8;">${m.source}</span></div><div style="font-size:0.9rem;font-weight:600;color:white;">${m.title}</div></div>
+            <span class="stat-pill ${statusClasses[m.status]}" style="flex-shrink:0;margin-left:12px;">${statusLabels[m.status]}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.75rem;color:#64748b;"><span>🏛 ${m.dept}</span><span>📄 ${m.circular}</span><span>📅 ${m.deadline}</span></div>
+    </div>`).join('');
+}
+
+function openMap(id){
+    const m=MAPS_DATA.find(x=>x.id===id);if(!m)return;
+    document.getElementById('m-id').textContent=m.id;
+    document.getElementById('m-title').textContent=m.title;
+    document.getElementById('m-desc').textContent=m.desc;
+    document.getElementById('m-evidence').textContent=m.evidence;
+    const rc={Critical:'risk-critical',High:'risk-high',Medium:'risk-medium',Low:'risk-low'};
+    document.getElementById('m-meta').innerHTML=`<div style="background:rgba(255,255,255,0.04);padding:10px;border-radius:8px;"><div style="font-size:0.7rem;color:#64748b;">Department</div><div style="font-size:0.85rem;color:white;margin-top:2px;">${m.dept}</div></div><div style="background:rgba(255,255,255,0.04);padding:10px;border-radius:8px;"><div style="font-size:0.7rem;color:#64748b;">Risk Level</div><div style="margin-top:4px;"><span class="stat-pill ${rc[m.risk]}">${m.risk}</span></div></div><div style="background:rgba(255,255,255,0.04);padding:10px;border-radius:8px;"><div style="font-size:0.7rem;color:#64748b;">Source Circular</div><div style="font-size:0.85rem;color:white;margin-top:2px;">${m.circular}</div></div><div style="background:rgba(255,255,255,0.04);padding:10px;border-radius:8px;"><div style="font-size:0.7rem;color:#64748b;">Deadline</div><div style="font-size:0.85rem;color:#ef4444;margin-top:2px;">${m.deadline}</div></div>`;
+    document.getElementById('map-modal').classList.add('open');
+}
+
+function filterMaps(type){
+    let data=[...MAPS_DATA];
+    if(type==='overdue')data=data.filter(m=>m.status==='overdue');
+    else if(type==='pending')data=data.filter(m=>m.status==='pending');
+    else if(type==='progress')data=data.filter(m=>m.status==='progress');
+    else if(type==='completed')data=data.filter(m=>m.status==='completed');
+    else if(type==='search'){const q=document.getElementById('map-search').value.toLowerCase();data=data.filter(m=>m.title.toLowerCase().includes(q)||m.id.toLowerCase().includes(q)||m.circular.toLowerCase().includes(q));}
+    const dept=document.getElementById('filter-dept').value;
+    const risk=document.getElementById('filter-risk').value;
+    if(dept)data=data.filter(m=>m.dept===dept);
+    if(risk)data=data.filter(m=>m.risk===risk);
+    renderMaps(data);
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await fetchRealMaps();
+    renderMaps(MAPS_DATA);
+});
+</script>
+</body>
+</html>

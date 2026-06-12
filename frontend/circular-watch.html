@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Circular Watch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        table { width:100%;border-collapse:collapse;font-size:0.83rem; }
+        th { padding:10px 12px;text-align:left;color:#64748b;font-weight:600;border-bottom:1px solid rgba(255,255,255,0.06); }
+        td { padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.04);color:#94a3b8; }
+        tr:hover td { background:rgba(255,255,255,0.03); }
+        td:first-child { color:white; }
+        .badge { padding:3px 8px;border-radius:4px;font-size:0.7rem;font-weight:600; }
+    </style>
+</head>
+<body data-page="circular-watch">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">Circular Watch</h2>
+            <div style="font-size:0.78rem;color:#64748b;">Complete history of all detected regulatory circulars</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:6px 12px;">
+                <svg width="14" height="14" fill="none" stroke="#64748b" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input style="background:transparent;border:none;outline:none;color:#94a3b8;font-size:0.82rem;width:180px;" placeholder="Search circulars…" oninput="searchTable(this.value)">
+            </div>
+            <select onchange="filterSource(this.value)" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:6px 12px;color:#94a3b8;font-size:0.82rem;outline:none;">
+                <option value="">All Sources</option>
+                <option value="RBI">RBI</option>
+                <option value="SEBI">SEBI</option>
+                <option value="IRDAI">IRDAI</option>
+            </select>
+        </div>
+    </div>
+    <div class="dashboard-scroll-area">
+        <div class="card">
+            <table id="circulars-table">
+                <thead>
+                    <tr>
+                        <th>Circular ID</th>
+                        <th>Title</th>
+                        <th>Source</th>
+                        <th>Published</th>
+                        <th>MAPs</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="circulars-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+const CIRCULARS = [
+    { id:'RBI/2026/145', title:'KYC Amendment – Re-KYC Timeline', source:'RBI', date:'11 Jun 2026 10:20 AM', maps:5, status:'Processed' },
+    { id:'RBI/2026/144', title:'AML Policy Revision Guidelines', source:'RBI', date:'10 Jun 2026 09:00 AM', maps:3, status:'Processed' },
+    { id:'SEBI/2026/089', title:'Investor Grievance Redressal Framework', source:'SEBI', date:'10 Jun 2026 11:30 AM', maps:0, status:'Pending' },
+    { id:'IRDAI/2026/037', title:'Health Insurance Product Guidelines 2026', source:'IRDAI', date:'09 Jun 2026 08:00 AM', maps:4, status:'Processed' },
+    { id:'RBI/2026/143', title:'Digital Lending Guidelines Amendment', source:'RBI', date:'08 Jun 2026 03:30 PM', maps:6, status:'Processed' },
+    { id:'SEBI/2026/088', title:'Mutual Fund Expense Ratio Revision', source:'SEBI', date:'07 Jun 2026 10:00 AM', maps:2, status:'Processed' },
+    { id:'RBI/2026/142', title:'NBFC Liquidity Risk Management', source:'RBI', date:'06 Jun 2026 09:15 AM', maps:5, status:'Processed' },
+    { id:'IRDAI/2026/036', title:'Motor Insurance Premium Revision', source:'IRDAI', date:'05 Jun 2026 02:00 PM', maps:1, status:'Pending' },
+];
+
+const sourceColors = { RBI:'rgba(59,130,246,0.2)', SEBI:'rgba(34,197,94,0.2)', IRDAI:'rgba(139,92,246,0.2)' };
+const sourceTextColors = { RBI:'#60a5fa', SEBI:'#4ade80', IRDAI:'#a78bfa' };
+
+function renderTable(data) {
+    const tbody = document.getElementById('circulars-body');
+    tbody.innerHTML = data.map(c => `
+    <tr>
+        <td style="color:#3b82f6;font-weight:500;">${c.id}</td>
+        <td style="color:white;">${c.title}</td>
+        <td><span class="badge" style="background:${sourceColors[c.source]};color:${sourceTextColors[c.source]};">${c.source}</span></td>
+        <td>${c.date}</td>
+        <td style="color:${c.maps>0?'#22c55e':'#64748b'}">${c.maps > 0 ? c.maps + ' MAPs' : '—'}</td>
+        <td><span class="badge" style="background:${c.status==='Processed'?'rgba(34,197,94,0.15)':'rgba(249,115,22,0.15)'};color:${c.status==='Processed'?'#4ade80':'#fb923c'};">${c.status}</span></td>
+        <td><a href="upload-circular.html" style="font-size:0.75rem;color:#3b82f6;text-decoration:none;">View →</a></td>
+    </tr>`).join('');
+}
+
+function searchTable(q) { renderTable(CIRCULARS.filter(c => c.title.toLowerCase().includes(q.toLowerCase()) || c.id.toLowerCase().includes(q.toLowerCase()))); }
+function filterSource(s) { renderTable(s ? CIRCULARS.filter(c => c.source === s) : CIRCULARS); }
+
+document.addEventListener('DOMContentLoaded', () => renderTable(CIRCULARS));
+</script>
+</body>
+</html>

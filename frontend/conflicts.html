@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Conflicts</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .conflict-card { border-radius:12px;padding:18px;margin-bottom:14px; }
+        .conflict-critical { background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.25); }
+        .conflict-medium { background:rgba(234,179,8,0.06);border:1px solid rgba(234,179,8,0.2); }
+        .conflict-low { background:rgba(100,116,139,0.06);border:1px solid rgba(100,116,139,0.2); }
+        .vs-block { display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-top:12px; }
+        .circ-box { background:rgba(0,0,0,0.25);border-radius:8px;padding:12px;font-size:0.82rem;color:#94a3b8;line-height:1.5; }
+        .vs-badge { background:rgba(239,68,68,0.2);color:#f87171;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.85rem;flex-shrink:0; }
+    </style>
+</head>
+<body data-page="conflicts">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">Conflicts</h2>
+            <div style="font-size:0.78rem;color:#64748b;">AI-detected contradictions between regulatory circulars</div>
+        </div>
+        <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:6px 14px;font-size:0.8rem;color:#ef4444;">⚠ 3 Active Conflicts</div>
+    </div>
+    <div class="dashboard-scroll-area">
+        <div style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:10px;padding:14px;margin-bottom:16px;font-size:0.82rem;color:#94a3b8;">
+            <strong style="color:#60a5fa;">ℹ About Conflict Detection:</strong> Gemini AI continuously compares all circulars to detect contradictions. When a conflict is found, the Chief Compliance Officer must review and decide which circular takes precedence.
+        </div>
+
+        <div class="conflict-card conflict-critical">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                <div>
+                    <span style="background:rgba(239,68,68,0.2);color:#f87171;padding:3px 10px;border-radius:4px;font-size:0.72rem;font-weight:700;">🔴 CRITICAL CONFLICT</span>
+                    <h3 style="font-size:0.95rem;color:white;margin-top:8px;">KYC Freeze vs KYC Completion Directive</h3>
+                    <div style="font-size:0.72rem;color:#64748b;margin-top:3px;">Detected by AI · 10 Jun 2026 · Requires CCO Review</div>
+                </div>
+                <button style="background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.3);color:#60a5fa;padding:7px 14px;border-radius:6px;font-size:0.78rem;cursor:pointer;" onclick="resolveConflict(this)">Mark Resolved</button>
+            </div>
+            <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:12px;">Circular A instructs banks to <strong style="color:#f87171;">freeze all KYC processes</strong> pending audit, while Circular B mandates <strong style="color:#22c55e;">completing Re-KYC within 90 days</strong>. These directives directly contradict each other.</div>
+            <div class="vs-block">
+                <div class="circ-box">
+                    <div style="font-size:0.7rem;color:#3b82f6;font-weight:600;margin-bottom:6px;">CIRCULAR A – DBR/2025-26/210</div>
+                    "All banks shall immediately <span style="color:#f87171;font-weight:600;">freeze KYC updation processes</span> pending completion of the internal audit cycle."
+                </div>
+                <div class="vs-badge">VS</div>
+                <div class="circ-box">
+                    <div style="font-size:0.7rem;color:#22c55e;font-weight:600;margin-bottom:6px;">CIRCULAR B – DBR/2026-27/45</div>
+                    "All banks must <span style="color:#22c55e;font-weight:600;">complete Re-KYC</span> for all existing customers within 90 days from this circular's date."
+                </div>
+            </div>
+            <div style="margin-top:10px;font-size:0.8rem;color:#94a3b8;font-style:italic;background:rgba(0,0,0,0.2);border-radius:6px;padding:10px;">
+                🤖 AI Recommendation: Circular B (dated 2026) supersedes Circular A (dated 2025). Apply Circular B. Confirm with RBI if freeze is still active.
+            </div>
+        </div>
+
+        <div class="conflict-card conflict-medium">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                <div>
+                    <span style="background:rgba(234,179,8,0.2);color:#facc15;padding:3px 10px;border-radius:4px;font-size:0.72rem;font-weight:700;">🟡 MEDIUM CONFLICT</span>
+                    <h3 style="font-size:0.95rem;color:white;margin-top:8px;">AML Transaction Reporting Threshold – RBI vs SEBI</h3>
+                    <div style="font-size:0.72rem;color:#64748b;margin-top:3px;">Detected by AI · 08 Jun 2026</div>
+                </div>
+                <button style="background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.3);color:#60a5fa;padding:7px 14px;border-radius:6px;font-size:0.78rem;cursor:pointer;" onclick="resolveConflict(this)">Mark Resolved</button>
+            </div>
+            <div class="vs-block">
+                <div class="circ-box">
+                    <div style="font-size:0.7rem;color:#3b82f6;font-weight:600;margin-bottom:6px;">RBI – AML/2026/31</div>
+                    CTR reporting threshold: <span style="color:#f97316;font-weight:600;">₹10 Lakhs</span>
+                </div>
+                <div class="vs-badge" style="background:rgba(234,179,8,0.2);color:#facc15;">VS</div>
+                <div class="circ-box">
+                    <div style="font-size:0.7rem;color:#22c55e;font-weight:600;margin-bottom:6px;">SEBI – SEBI/2026/088</div>
+                    STR reporting threshold: <span style="color:#22c55e;font-weight:600;">₹20 Lakhs</span>
+                </div>
+            </div>
+            <div style="margin-top:10px;font-size:0.8rem;color:#94a3b8;font-style:italic;background:rgba(0,0,0,0.2);border-radius:6px;padding:10px;">
+                🤖 AI Recommendation: Apply the lower threshold (₹10 Lakhs) as a conservative approach to ensure compliance with both regulators.
+            </div>
+        </div>
+
+        <div class="conflict-card conflict-low">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                <div>
+                    <span style="background:rgba(100,116,139,0.2);color:#94a3b8;padding:3px 10px;border-radius:4px;font-size:0.72rem;font-weight:700;">⚪ LOW CONFLICT</span>
+                    <h3 style="font-size:0.95rem;color:white;margin-top:8px;">Branch Audit Frequency Discrepancy</h3>
+                    <div style="font-size:0.72rem;color:#64748b;margin-top:3px;">Detected by AI · 05 Jun 2026 · Under Review</div>
+                </div>
+                <button style="background:rgba(34,197,94,0.2);border:1px solid rgba(34,197,94,0.3);color:#4ade80;padding:7px 14px;border-radius:6px;font-size:0.78rem;cursor:pointer;">✓ Resolved</button>
+            </div>
+            <div style="font-size:0.82rem;color:#64748b;">Internal policy says quarterly branch audits; new RBI guideline recommends bi-annual. Both are compliant — internal policy is stricter.</div>
+        </div>
+    </div>
+</div>
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+function resolveConflict(btn) {
+    btn.textContent = '✓ Resolved';
+    btn.style.background = 'rgba(34,197,94,0.2)';
+    btn.style.borderColor = 'rgba(34,197,94,0.3)';
+    btn.style.color = '#4ade80';
+    btn.disabled = true;
+}
+</script>
+</body>
+</html>

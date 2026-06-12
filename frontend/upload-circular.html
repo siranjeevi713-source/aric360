@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Upload Circular</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .drop-zone { border:2px dashed rgba(59,130,246,0.4);border-radius:16px;padding:60px 40px;text-align:center;cursor:pointer;transition:all 0.3s;background:rgba(59,130,246,0.03); }
+        .drop-zone.drag-over { border-color:#3b82f6;background:rgba(59,130,246,0.08);transform:scale(1.01); }
+        .drop-zone:hover { border-color:#3b82f6;background:rgba(59,130,246,0.06); }
+        .file-item { display:flex;align-items:center;gap:12px;padding:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;margin-bottom:8px; }
+        .progress-bar { height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;margin-top:6px; }
+        .progress-fill { height:100%;background:linear-gradient(90deg,#3b82f6,#6366f1);border-radius:2px;transition:width 0.5s; }
+        .ai-result { background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:10px;padding:16px;margin-top:12px; }
+        .map-card { background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:12px;margin-bottom:8px; }
+        .risk-badge { padding:3px 8px;border-radius:4px;font-size:0.72rem;font-weight:600; }
+        .risk-high { background:rgba(239,68,68,0.2);color:#f87171; }
+        .risk-med { background:rgba(234,179,8,0.2);color:#facc15; }
+        .risk-low { background:rgba(34,197,94,0.2);color:#4ade80; }
+        .risk-critical { background:rgba(239,68,68,0.3);color:#ef4444; }
+    </style>
+</head>
+<body data-page="upload-circular">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">Upload Circular / File</h2>
+            <div style="font-size:0.78rem;color:#64748b;">Upload regulatory PDFs for AI processing & MAP generation</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+            <button onclick="window.location.href='process-files.html'" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:0.82rem;">Bulk Process</button>
+        </div>
+    </div>
+    <div class="dashboard-scroll-area">
+        <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:20px;">
+            <!-- Left: Upload Zone -->
+            <div>
+                <div class="card">
+                    <h3 style="margin-bottom:16px;">Drop Regulatory Document</h3>
+                    <div class="drop-zone" id="drop-zone"
+                        ondragover="event.preventDefault();this.classList.add('drag-over')"
+                        ondragleave="this.classList.remove('drag-over')"
+                        ondrop="handleDrop(event)"
+                        onclick="document.getElementById('file-input').click()">
+                        <div style="width:64px;height:64px;background:rgba(59,130,246,0.15);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                            <svg width="28" height="28" fill="none" stroke="#3b82f6" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        </div>
+                        <div style="font-size:1rem;font-weight:600;color:white;margin-bottom:6px;">Drag & Drop your files here</div>
+                        <div style="font-size:0.82rem;color:#64748b;margin-bottom:16px;">or click to browse from your computer</div>
+                        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                            <span style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:4px;padding:4px 10px;font-size:0.75rem;color:#94a3b8;">PDF</span>
+                            <span style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:4px;padding:4px 10px;font-size:0.75rem;color:#94a3b8;">DOCX</span>
+                            <span style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:4px;padding:4px 10px;font-size:0.75rem;color:#94a3b8;">XLSX</span>
+                            <span style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:4px;padding:4px 10px;font-size:0.75rem;color:#94a3b8;">TXT</span>
+                        </div>
+                        <div style="font-size:0.72rem;color:#475569;margin-top:12px;">Max 50MB per file</div>
+                        <input id="file-input" type="file" multiple accept=".pdf,.docx,.xlsx,.txt" style="display:none;" onchange="handleSelect(event)">
+                    </div>
+                </div>
+
+                <!-- File list -->
+                <div class="card" id="files-card" style="display:none;margin-top:16px;">
+                    <h3 style="margin-bottom:12px;">Selected Files</h3>
+                    <div id="files-list"></div>
+                    <button id="process-btn" onclick="processFiles()" style="width:100%;margin-top:12px;padding:12px;background:linear-gradient(135deg,#3b82f6,#6366f1);border:none;color:white;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;transition:opacity 0.2s;" onmouseover="this.style.opacity=0.9" onmouseout="this.style.opacity=1">
+                        🤖 Process with Gemini AI
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Info + Results -->
+            <div>
+                <div class="card" style="margin-bottom:16px;">
+                    <h3 style="margin-bottom:12px;">How it Works</h3>
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        <div style="display:flex;gap:12px;align-items:flex-start;">
+                            <div style="width:28px;height:28px;border-radius:50%;background:rgba(59,130,246,0.2);color:#3b82f6;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0;">1</div>
+                            <div><div style="font-weight:500;color:white;font-size:0.85rem;">Upload PDF</div><div style="font-size:0.78rem;color:#64748b;">Drop your RBI/SEBI circular PDF here</div></div>
+                        </div>
+                        <div style="display:flex;gap:12px;align-items:flex-start;">
+                            <div style="width:28px;height:28px;border-radius:50%;background:rgba(34,197,94,0.2);color:#22c55e;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0;">2</div>
+                            <div><div style="font-weight:500;color:white;font-size:0.85rem;">Gemini AI Reads</div><div style="font-size:0.78rem;color:#64748b;">AI extracts all text and identifies obligations</div></div>
+                        </div>
+                        <div style="display:flex;gap:12px;align-items:flex-start;">
+                            <div style="width:28px;height:28px;border-radius:50%;background:rgba(99,102,241,0.2);color:#6366f1;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0;">3</div>
+                            <div><div style="font-weight:500;color:white;font-size:0.85rem;">MAPs Generated</div><div style="font-size:0.78rem;color:#64748b;">AI creates actionable tasks for each obligation</div></div>
+                        </div>
+                        <div style="display:flex;gap:12px;align-items:flex-start;">
+                            <div style="width:28px;height:28px;border-radius:50%;background:rgba(249,115,22,0.2);color:#f97316;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0;">4</div>
+                            <div><div style="font-weight:500;color:white;font-size:0.85rem;">Departments Notified</div><div style="font-size:0.78rem;color:#64748b;">Email sent to relevant department automatically</div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Results preview -->
+                <div id="ai-result-section" style="display:none;">
+                    <div class="ai-result">
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                            <div style="width:10px;height:10px;border-radius:50%;background:#22c55e;animation:pulse 2s infinite;"></div>
+                            <span style="font-size:0.85rem;font-weight:600;color:#22c55e;">AI Processing Complete</span>
+                        </div>
+                        <div id="maps-generated"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+const fileInput = document.getElementById('file-input');
+let selectedFiles = [];
+
+function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('drop-zone').classList.remove('drag-over');
+    showFiles(e.dataTransfer.files);
+}
+function handleSelect(e) { showFiles(e.target.files); }
+function showFiles(files) {
+    selectedFiles = Array.from(files);
+    const card = document.getElementById('files-card');
+    const list = document.getElementById('files-list');
+    list.innerHTML = '';
+    card.style.display = 'block';
+    selectedFiles.forEach(f => {
+        const ext = f.name.split('.').pop().toUpperCase();
+        list.innerHTML += `
+        <div class="file-item">
+            <div style="width:36px;height:36px;background:rgba(59,130,246,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#3b82f6;">${ext}</div>
+            <div style="flex:1;">
+                <div style="font-size:0.82rem;color:white;font-weight:500;">${f.name}</div>
+                <div style="font-size:0.72rem;color:#64748b;">${(f.size/1024).toFixed(1)} KB</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:0%" id="prog-${f.name.replace(/\W/g,'_')}"></div></div>
+            </div>
+            <span style="font-size:0.72rem;color:#22c55e;" id="status-${f.name.replace(/\W/g,'_')}">Ready</span>
+        </div>`;
+    });
+}
+
+async function processFiles() {
+    if (selectedFiles.length === 0) return;
+    
+    const btn = document.getElementById('process-btn');
+    btn.textContent = '⏳ Uploading File...';
+    btn.disabled = true;
+    
+    const file = selectedFiles[0]; // Process first file for now
+    const fileIdSafe = file.name.replace(/\W/g,'_');
+    const progBar = document.getElementById(`prog-${fileIdSafe}`);
+    const statusText = document.getElementById(`status-${fileIdSafe}`);
+    
+    try {
+        progBar.style.width = '30%';
+        
+        // 1. Upload File
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('title', file.name);
+        formData.append('source', 'RBI');
+        
+        const uploadRes = await fetch('/api/circulars/upload', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (!uploadRes.ok) throw new Error('Upload failed');
+        const uploadData = await uploadRes.json();
+        const circularId = uploadData.id;
+        
+        // 2. Process with AI
+        btn.textContent = '🧠 Processing with Gemini AI...';
+        statusText.textContent = 'AI Processing...';
+        progBar.style.width = '60%';
+        
+        const processRes = await fetch(`/api/circulars/${circularId}/process`, {
+            method: 'POST'
+        });
+        
+        if (!processRes.ok) throw new Error('AI Processing failed');
+        const processData = await processRes.json();
+        
+        // Done
+        progBar.style.width = '100%';
+        statusText.textContent = 'Done!';
+        btn.textContent = '✅ Processing Complete!';
+        
+        showAIResults(processData.map_ids || []);
+        
+    } catch (err) {
+        console.error(err);
+        btn.textContent = '❌ Failed';
+        statusText.textContent = 'Failed';
+        statusText.style.color = '#ef4444';
+        progBar.style.background = '#ef4444';
+    }
+}
+
+function showAIResults(mapIds) {
+    const sec = document.getElementById('ai-result-section');
+    const cont = document.getElementById('maps-generated');
+    sec.style.display = 'block';
+    
+    cont.innerHTML = `<div style="font-size:0.82rem;color:#94a3b8;margin-bottom:10px;">Generated <strong style="color:#22c55e;">${mapIds.length} MAPs</strong> from this circular:</div>`;
+    
+    mapIds.forEach((mapIdStr) => {
+        cont.innerHTML += `
+        <div class="map-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+                <span style="font-size:0.78rem;color:#3b82f6;font-weight:600;">${mapIdStr}</span>
+                <span class="risk-badge risk-med">Extracted</span>
+            </div>
+            <div style="font-size:0.85rem;font-weight:500;color:white;margin-bottom:4px;">Successfully created by AI Agent</div>
+            <div style="display:flex;gap:10px;font-size:0.72rem;color:#64748b;">
+                <span>Emails have been sent to the respective departments.</span>
+            </div>
+        </div>`;
+    });
+    cont.innerHTML += `<button onclick="window.location.href='maps.html'" style="width:100%;padding:10px;background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.3);color:#60a5fa;border-radius:6px;font-size:0.82rem;cursor:pointer;margin-top:4px;">View All MAPs →</button>`;
+}
+</script>
+</body>
+</html>

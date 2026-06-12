@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Diff Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .diff-viewer { font-family:'Courier New',monospace;font-size:0.82rem;line-height:1.8;background:rgba(0,0,0,0.3);border-radius:10px;padding:16px;overflow-x:auto; }
+        .line { display:flex;gap:12px;padding:1px 0; }
+        .line-num { color:#475569;min-width:30px;text-align:right;user-select:none; }
+        .line-content { flex:1; }
+        .line-add { background:rgba(34,197,94,0.1); }
+        .line-add .line-content { color:#86efac; }
+        .line-add .prefix { color:#22c55e;font-weight:700; }
+        .line-del { background:rgba(239,68,68,0.1); }
+        .line-del .line-content { color:#fca5a5; }
+        .line-del .prefix { color:#ef4444;font-weight:700; }
+        .line-ctx .line-content { color:#64748b; }
+        .prefix { min-width:16px; }
+    </style>
+</head>
+<body data-page="diff-tracker">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">Diff Tracker</h2>
+            <div style="font-size:0.78rem;color:#64748b;">Line-by-line comparison between circular versions</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <select id="circular-select" onchange="renderDiff(this.value)" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:8px 12px;color:#94a3b8;font-size:0.82rem;outline:none;">
+                <option value="kyc">KYC Amendment – DBR/2026-27/45</option>
+                <option value="aml">AML Threshold – AML/2026/31</option>
+            </select>
+        </div>
+    </div>
+    <div class="dashboard-scroll-area">
+        <div style="display:grid;grid-template-columns:1fr 3fr;gap:16px;">
+            <!-- Summary panel -->
+            <div>
+                <div class="card" style="margin-bottom:14px;">
+                    <h3 style="margin-bottom:12px;">Change Summary</h3>
+                    <div style="margin-bottom:10px;padding:10px;background:rgba(34,197,94,0.08);border-radius:8px;">
+                        <div style="font-size:1.5rem;font-weight:800;color:#22c55e;" id="additions">+3</div>
+                        <div style="font-size:0.75rem;color:#64748b;">Lines Added</div>
+                    </div>
+                    <div style="margin-bottom:10px;padding:10px;background:rgba(239,68,68,0.08);border-radius:8px;">
+                        <div style="font-size:1.5rem;font-weight:800;color:#ef4444;" id="deletions">-3</div>
+                        <div style="font-size:0.75rem;color:#64748b;">Lines Removed</div>
+                    </div>
+                    <div style="padding:10px;background:rgba(249,115,22,0.08);border-radius:8px;">
+                        <div style="font-size:1.5rem;font-weight:800;color:#f97316;" id="changed">2</div>
+                        <div style="font-size:0.75rem;color:#64748b;">Sections Changed</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom:10px;">AI Analysis</h3>
+                    <div style="font-size:0.8rem;color:#94a3b8;line-height:1.6;" id="ai-analysis">
+                        Key change: KYC timeline shortened from 12 to 6 months. This requires immediate action. Affected departments: Operations, Compliance.
+                    </div>
+                </div>
+            </div>
+            <!-- Diff viewer -->
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                    <h3>Line-by-Line Diff</h3>
+                    <div style="display:flex;gap:12px;font-size:0.75rem;">
+                        <span style="color:#22c55e;">■ Added</span>
+                        <span style="color:#ef4444;">■ Removed</span>
+                        <span style="color:#64748b;">■ Unchanged</span>
+                    </div>
+                </div>
+                <div class="diff-viewer" id="diff-content"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+const DIFFS = {
+    kyc: [
+        { type:'ctx', num:1, text:'RBI/DBOD/No.BP.BC-21/21.04.048/2026-27' },
+        { type:'ctx', num:2, text:'June 11, 2026' },
+        { type:'ctx', num:3, text:'' },
+        { type:'ctx', num:4, text:'To All Scheduled Commercial Banks' },
+        { type:'ctx', num:5, text:'' },
+        { type:'ctx', num:6, text:'Dear Sir/Madam,' },
+        { type:'ctx', num:7, text:'' },
+        { type:'ctx', num:8, text:'Section 5.2 – Re-KYC Verification Period' },
+        { type:'ctx', num:9, text:'' },
+        { type:'del', num:10, text:'All scheduled commercial banks shall ensure completion of Re-KYC' },
+        { type:'del', num:11, text:'for existing customers within a period of 12 (twelve) months' },
+        { type:'del', num:12, text:'from the date of this circular.' },
+        { type:'add', num:10, text:'All scheduled commercial banks shall ensure completion of Re-KYC' },
+        { type:'add', num:11, text:'for existing customers within a period of 6 (six) months' },
+        { type:'add', num:12, text:'from the date of this circular.' },
+        { type:'ctx', num:13, text:'' },
+        { type:'ctx', num:14, text:'Section 5.3 – High-Risk Accounts' },
+        { type:'ctx', num:15, text:'' },
+        { type:'del', num:16, text:'High-risk accounts: Re-KYC within 6 months.' },
+        { type:'add', num:16, text:'High-risk accounts: Re-KYC within 3 months.' },
+        { type:'ctx', num:17, text:'' },
+        { type:'ctx', num:18, text:'Yours faithfully,' },
+    ],
+    aml: [
+        { type:'ctx', num:1, text:'AML/CFT Circular – Amendment' },
+        { type:'ctx', num:2, text:'' },
+        { type:'ctx', num:3, text:'Section 8.1 – Cash Transaction Threshold' },
+        { type:'ctx', num:4, text:'' },
+        { type:'del', num:5, text:'Maximum cash transaction per day: Rs. 10,00,000 (Ten Lakhs)' },
+        { type:'add', num:5, text:'Maximum cash transaction per day: Rs. 20,00,000 (Twenty Lakhs)' },
+        { type:'ctx', num:6, text:'' },
+        { type:'ctx', num:7, text:'Section 8.2 – Reporting Threshold' },
+        { type:'ctx', num:8, text:'' },
+        { type:'del', num:9, text:'CTR to be filed for transactions above Rs. 10 Lakhs.' },
+        { type:'add', num:9, text:'CTR to be filed for transactions above Rs. 20 Lakhs.' },
+    ]
+};
+
+function renderDiff(key) {
+    const lines = DIFFS[key] || DIFFS.kyc;
+    const html = lines.map(l => `
+    <div class="line line-${l.type}">
+        <span class="line-num">${l.num}</span>
+        <span class="prefix">${l.type==='add'?'+':l.type==='del'?'-':' '}</span>
+        <span class="line-content">${l.text || '&nbsp;'}</span>
+    </div>`).join('');
+    document.getElementById('diff-content').innerHTML = html;
+}
+document.addEventListener('DOMContentLoaded', () => renderDiff('kyc'));
+</script>
+</body>
+</html>

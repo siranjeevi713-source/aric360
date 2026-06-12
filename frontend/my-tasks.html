@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – My Tasks</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .task-card { background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:18px;margin-bottom:12px;transition:all 0.2s;cursor:pointer; }
+        .task-card:hover { border-color:rgba(59,130,246,0.3);background:rgba(59,130,246,0.05); }
+        .task-card.urgent { border-left:3px solid #ef4444; }
+        .task-card.medium { border-left:3px solid #eab308; }
+        .task-card.low { border-left:3px solid #22c55e; }
+        .status-pill { padding:4px 10px;border-radius:20px;font-size:0.72rem;font-weight:600; }
+        .pill-pending { background:rgba(249,115,22,0.2);color:#fb923c; }
+        .pill-progress { background:rgba(59,130,246,0.2);color:#60a5fa; }
+        .pill-done { background:rgba(34,197,94,0.2);color:#4ade80; }
+        .modal { display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center; }
+        .modal.open { display:flex; }
+        .modal-box { background:#1a2232;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:28px;width:90%;max-width:500px;max-height:80vh;overflow-y:auto; }
+        .upload-area { border:2px dashed rgba(59,130,246,0.3);border-radius:10px;padding:24px;text-align:center;cursor:pointer;transition:all 0.2s; }
+        .upload-area:hover { border-color:#3b82f6;background:rgba(59,130,246,0.05); }
+    </style>
+</head>
+<body data-page="my-tasks">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">My Tasks</h2>
+            <div style="font-size:0.78rem;color:#64748b;">Your assigned compliance obligations – complete and upload evidence</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+            <div style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:6px 12px;font-size:0.8rem;color:#ef4444;">
+                ⚠ 2 Overdue
+            </div>
+            <div style="background:rgba(249,115,22,0.15);border:1px solid rgba(249,115,22,0.3);border-radius:6px;padding:6px 12px;font-size:0.8rem;color:#f97316;">
+                ⏰ 5 Due This Week
+            </div>
+        </div>
+    </div>
+    <div class="dashboard-scroll-area">
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
+            <div>
+                <!-- Filter tabs -->
+                <div style="display:flex;gap:4px;margin-bottom:16px;background:rgba(255,255,255,0.04);border-radius:8px;padding:4px;width:fit-content;">
+                    <button onclick="filterTasks('all',this)" style="padding:6px 16px;background:rgba(59,130,246,0.3);border:none;border-radius:6px;color:white;font-size:0.8rem;cursor:pointer;" id="tab-all">All Tasks</button>
+                    <button onclick="filterTasks('pending',this)" style="padding:6px 16px;background:transparent;border:none;color:#64748b;font-size:0.8rem;cursor:pointer;" id="tab-pending">Pending</button>
+                    <button onclick="filterTasks('progress',this)" style="padding:6px 16px;background:transparent;border:none;color:#64748b;font-size:0.8rem;cursor:pointer;" id="tab-progress">In Progress</button>
+                    <button onclick="filterTasks('done',this)" style="padding:6px 16px;background:transparent;border:none;color:#64748b;font-size:0.8rem;cursor:pointer;" id="tab-done">Completed</button>
+                </div>
+
+                <div id="tasks-container">
+                    <div class="task-card urgent" onclick="openTask(1)">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                            <div>
+                                <span style="font-size:0.72rem;color:#ef4444;font-weight:600;">⚠ OVERDUE</span>
+                                <h3 style="font-size:0.95rem;color:white;margin-top:4px;">Update AML Policy Document</h3>
+                            </div>
+                            <span class="status-pill pill-pending">Pending</span>
+                        </div>
+                        <div style="display:flex;gap:16px;font-size:0.78rem;color:#64748b;margin-bottom:12px;">
+                            <span>📋 MAP-002</span><span>🏛 Compliance Dept</span><span>📅 Due: 30 June 2026</span>
+                        </div>
+                        <div style="font-size:0.8rem;color:#94a3b8;margin-bottom:12px;">Update the Anti-Money Laundering policy to comply with RBI's latest guidelines on customer due diligence.</div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div style="font-size:0.75rem;color:#64748b;">Evidence Required: <strong style="color:#94a3b8;">Updated AML Policy PDF</strong></div>
+                            <button onclick="event.stopPropagation();openEvidence(1,'Update AML Policy Document','Updated AML Policy PDF')" style="background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.3);color:#60a5fa;padding:6px 14px;border-radius:6px;font-size:0.78rem;cursor:pointer;">Upload Evidence</button>
+                        </div>
+                    </div>
+
+                    <div class="task-card urgent" onclick="openTask(2)">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                            <div>
+                                <span style="font-size:0.72rem;color:#f97316;font-weight:600;">🔥 HIGH PRIORITY</span>
+                                <h3 style="font-size:0.95rem;color:white;margin-top:4px;">Complete Re-KYC for High-Risk Accounts</h3>
+                            </div>
+                            <span class="status-pill pill-progress">In Progress</span>
+                        </div>
+                        <div style="display:flex;gap:16px;font-size:0.78rem;color:#64748b;margin-bottom:12px;">
+                            <span>📋 MAP-001</span><span>🏛 Operations Dept</span><span>📅 Due: 15 July 2026</span>
+                        </div>
+                        <div style="font-size:0.8rem;color:#94a3b8;margin-bottom:12px;">All high-risk customer accounts must have Re-KYC completed within 90 days per RBI directive.</div>
+                        <div style="background:rgba(255,255,255,0.05);border-radius:6px;padding:8px;margin-bottom:10px;">
+                            <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#64748b;margin-bottom:4px;"><span>Progress</span><span>60%</span></div>
+                            <div style="height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;"><div style="width:60%;height:100%;background:linear-gradient(90deg,#3b82f6,#6366f1);"></div></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div style="font-size:0.75rem;color:#64748b;">Evidence: <strong style="color:#94a3b8;">KYC Completion Report</strong></div>
+                            <button onclick="event.stopPropagation();openEvidence(2,'Complete Re-KYC','KYC Completion Report')" style="background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.3);color:#60a5fa;padding:6px 14px;border-radius:6px;font-size:0.78rem;cursor:pointer;">Upload Evidence</button>
+                        </div>
+                    </div>
+
+                    <div class="task-card medium" onclick="openTask(3)">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                            <div>
+                                <span style="font-size:0.72rem;color:#eab308;font-weight:600;">⚡ MEDIUM PRIORITY</span>
+                                <h3 style="font-size:0.95rem;color:white;margin-top:4px;">Review Branch Audit Reports</h3>
+                            </div>
+                            <span class="status-pill pill-pending">Pending</span>
+                        </div>
+                        <div style="display:flex;gap:16px;font-size:0.78rem;color:#64748b;margin-bottom:12px;">
+                            <span>📋 MAP-005</span><span>🏛 Compliance Dept</span><span>📅 Due: 20 July 2026</span>
+                        </div>
+                        <div style="font-size:0.8rem;color:#94a3b8;margin-bottom:12px;">Review and sign off on branch audit reports for Q1 2026 as per internal compliance framework.</div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div style="font-size:0.75rem;color:#64748b;">Evidence: <strong style="color:#94a3b8;">Signed Audit Report PDF</strong></div>
+                            <button onclick="event.stopPropagation();openEvidence(3,'Review Branch Audit Reports','Signed Audit Report PDF')" style="background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.3);color:#60a5fa;padding:6px 14px;border-radius:6px;font-size:0.78rem;cursor:pointer;">Upload Evidence</button>
+                        </div>
+                    </div>
+
+                    <div class="task-card low" onclick="openTask(4)">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                            <div>
+                                <span style="font-size:0.72rem;color:#22c55e;font-weight:600;">✅ COMPLETED</span>
+                                <h3 style="font-size:0.95rem;color:white;margin-top:4px;">Staff AML Training Session</h3>
+                            </div>
+                            <span class="status-pill pill-done">Completed</span>
+                        </div>
+                        <div style="display:flex;gap:16px;font-size:0.78rem;color:#64748b;margin-bottom:12px;">
+                            <span>📋 MAP-003</span><span>🏛 HR Dept</span><span>📅 Completed: 05 June 2026</span>
+                        </div>
+                        <div style="font-size:0.8rem;color:#94a3b8;margin-bottom:8px;">AML awareness training completed for 245 employees across all departments.</div>
+                        <div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:6px;padding:8px;font-size:0.78rem;color:#4ade80;">
+                            ✓ AI Validation: PASS — Training Attendance Sheet verified (245 signatures, trainer certified)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right sidebar stats -->
+            <div>
+                <div class="card" style="margin-bottom:16px;">
+                    <h3 style="margin-bottom:14px;">Task Summary</h3>
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(239,68,68,0.08);border-radius:8px;">
+                            <span style="font-size:0.85rem;color:#f87171;">Overdue</span>
+                            <span style="font-size:1.2rem;font-weight:700;color:#ef4444;">2</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(249,115,22,0.08);border-radius:8px;">
+                            <span style="font-size:0.85rem;color:#fb923c;">Due This Week</span>
+                            <span style="font-size:1.2rem;font-weight:700;color:#f97316;">5</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(59,130,246,0.08);border-radius:8px;">
+                            <span style="font-size:0.85rem;color:#60a5fa;">In Progress</span>
+                            <span style="font-size:1.2rem;font-weight:700;color:#3b82f6;">3</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(34,197,94,0.08);border-radius:8px;">
+                            <span style="font-size:0.85rem;color:#4ade80;">Completed</span>
+                            <span style="font-size:1.2rem;font-weight:700;color:#22c55e;">8</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom:12px;">💡 Tips</h3>
+                    <div style="font-size:0.8rem;color:#64748b;line-height:1.6;">
+                        <p style="margin-bottom:8px;">• Upload evidence as PDF or XLSX format for best AI validation accuracy</p>
+                        <p style="margin-bottom:8px;">• AI will verify your document matches the required evidence type</p>
+                        <p style="margin-bottom:8px;">• Partial uploads can be resubmitted after fixing issues</p>
+                        <p>• Contact your Compliance Officer if you have questions about a task</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Evidence Upload Modal -->
+<div class="modal" id="evidence-modal">
+    <div class="modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <h3 style="color:white;">Upload Evidence</h3>
+            <button onclick="closeModal()" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:1.2rem;">✕</button>
+        </div>
+        <div style="margin-bottom:14px;">
+            <div style="font-size:0.8rem;color:#64748b;">Task:</div>
+            <div id="modal-task-title" style="font-size:0.9rem;color:white;font-weight:500;margin-top:4px;"></div>
+        </div>
+        <div style="margin-bottom:16px;">
+            <div style="font-size:0.8rem;color:#64748b;margin-bottom:4px;">Required Evidence:</div>
+            <div style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.2);border-radius:6px;padding:8px 12px;font-size:0.85rem;color:#60a5fa;" id="modal-evidence-type"></div>
+        </div>
+        <div class="upload-area" onclick="document.getElementById('evidence-file').click()">
+            <svg width="24" height="24" fill="none" stroke="#3b82f6" stroke-width="1.5" viewBox="0 0 24 24" style="margin-bottom:8px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div style="font-size:0.85rem;color:white;font-weight:500;">Click to select file</div>
+            <div style="font-size:0.75rem;color:#64748b;margin-top:4px;">PDF, DOCX, XLSX supported</div>
+            <input id="evidence-file" type="file" style="display:none;" onchange="handleEvidenceFile(event)">
+        </div>
+        <div id="evidence-file-name" style="display:none;margin-top:10px;padding:10px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:8px;font-size:0.82rem;color:#4ade80;"></div>
+        <button id="submit-evidence-btn" onclick="submitEvidence()" style="display:none;width:100%;margin-top:16px;padding:12px;background:linear-gradient(135deg,#22c55e,#16a34a);border:none;color:white;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;">
+            🤖 Submit for AI Validation
+        </button>
+        <div id="ai-validation-result" style="display:none;margin-top:14px;"></div>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+let currentTaskId = null;
+
+function openTask(id) { /* Could show task detail */ }
+
+function openEvidence(id, title, evidenceType) {
+    currentTaskId = id;
+    document.getElementById('modal-task-title').textContent = title;
+    document.getElementById('modal-evidence-type').textContent = evidenceType;
+    document.getElementById('evidence-modal').classList.add('open');
+    document.getElementById('evidence-file-name').style.display = 'none';
+    document.getElementById('submit-evidence-btn').style.display = 'none';
+    document.getElementById('ai-validation-result').style.display = 'none';
+}
+
+function closeModal() { document.getElementById('evidence-modal').classList.remove('open'); }
+
+function handleEvidenceFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    document.getElementById('evidence-file-name').style.display = 'block';
+    document.getElementById('evidence-file-name').textContent = `✓ Selected: ${file.name}`;
+    document.getElementById('submit-evidence-btn').style.display = 'block';
+}
+
+function submitEvidence() {
+    const btn = document.getElementById('submit-evidence-btn');
+    btn.textContent = '⏳ AI is validating…';
+    btn.disabled = true;
+    setTimeout(() => {
+        const result = document.getElementById('ai-validation-result');
+        result.style.display = 'block';
+        result.innerHTML = `
+        <div style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:16px;">
+            <div style="font-size:1rem;font-weight:700;color:#22c55e;margin-bottom:8px;">✅ VALIDATION: PASS</div>
+            <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:8px;">AI Reasoning: The uploaded document matches the required evidence type. All required sections are present and properly signed.</div>
+            <div style="font-size:0.78rem;color:#64748b;">Task status updated to <strong style="color:#22c55e;">Completed</strong></div>
+        </div>`;
+        btn.textContent = '✅ Submitted Successfully';
+    }, 2000);
+}
+
+function filterTasks(filter, el) {
+    document.querySelectorAll('[id^="tab-"]').forEach(t => { t.style.background='transparent'; t.style.color='#64748b'; });
+    el.style.background = 'rgba(59,130,246,0.3)';
+    el.style.color = 'white';
+}
+</script>
+</body>
+</html>

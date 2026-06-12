@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Risk Heatmap</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .heatmap-grid { display:grid;grid-template-columns:auto repeat(4,1fr);gap:8px;margin-bottom:20px; }
+        .hm-cell { padding:16px;text-align:center;border-radius:8px;display:flex;flex-direction:column;justify-content:center;color:white;font-weight:700;font-size:1.4rem;transition:transform 0.2s;cursor:pointer; }
+        .hm-cell:hover { transform:scale(1.05); }
+        .hm-cell.header { background:rgba(255,255,255,0.05);color:#94a3b8;font-size:0.85rem;font-weight:600;align-items:center; }
+        .hm-cell.row-header { background:transparent;color:#94a3b8;font-size:0.85rem;font-weight:600;text-align:right;align-items:flex-end;justify-content:center;padding-right:16px; }
+        .bg-crit-high { background:#7f1d1d;color:#fca5a5; }
+        .bg-crit-med { background:#991b1b;color:#fca5a5; }
+        .bg-crit-low { background:#b91c1c;color:#fca5a5; }
+        .bg-crit-none { background:rgba(239,68,68,0.1);color:#ef4444; }
+        .bg-high-high { background:#7c2d12;color:#fdba74; }
+        .bg-high-med { background:#9a3412;color:#fdba74; }
+        .bg-high-low { background:#c2410c;color:#fdba74; }
+        .bg-high-none { background:rgba(249,115,22,0.1);color:#f97316; }
+        .bg-med-high { background:#713f12;color:#fde68a; }
+        .bg-med-med { background:#854d0e;color:#fde68a; }
+        .bg-med-low { background:#a16207;color:#fde68a; }
+        .bg-med-none { background:rgba(234,179,8,0.1);color:#eab308; }
+        .bg-low-high { background:#14532d;color:#86efac; }
+        .bg-low-med { background:#166534;color:#86efac; }
+        .bg-low-low { background:#15803d;color:#86efac; }
+        .bg-low-none { background:rgba(34,197,94,0.1);color:#22c55e; }
+        .hm-label { font-size:0.7rem;font-weight:500;opacity:0.8;margin-top:4px; }
+    </style>
+</head>
+<body data-page="risk-heatmap">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">Risk Heatmap</h2>
+            <div style="font-size:0.78rem;color:#64748b;">Comprehensive view of compliance risk across timeline and severity</div>
+        </div>
+        <select style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:8px 14px;color:#94a3b8;font-size:0.82rem;outline:none;">
+            <option>All Departments</option><option>Compliance</option><option>Risk</option><option>IT</option>
+        </select>
+    </div>
+    <div class="dashboard-scroll-area">
+        <div class="card" style="margin-bottom:20px;">
+            <div class="heatmap-grid">
+                <div></div>
+                <div class="hm-cell header">Critical Risk</div>
+                <div class="hm-cell header">High Risk</div>
+                <div class="hm-cell header">Medium Risk</div>
+                <div class="hm-cell header">Low Risk</div>
+
+                <div class="hm-cell row-header">Overdue</div>
+                <div class="hm-cell bg-crit-high" onclick="showMaps('Critical','Overdue')">8<div class="hm-label">MAPs</div></div>
+                <div class="hm-cell bg-high-high" onclick="showMaps('High','Overdue')">14<div class="hm-label">MAPs</div></div>
+                <div class="hm-cell bg-med-high" onclick="showMaps('Medium','Overdue')">6<div class="hm-label">MAPs</div></div>
+                <div class="hm-cell bg-low-high" onclick="showMaps('Low','Overdue')">2<div class="hm-label">MAPs</div></div>
+
+                <div class="hm-cell row-header">Due in 1-7 days</div>
+                <div class="hm-cell bg-crit-med" onclick="showMaps('Critical','Due 1-7d')">12<div class="hm-label">MAPs</div></div>
+                <div class="hm-cell bg-high-med" onclick="showMaps('High','Due 1-7d')">28<div class="hm-label">MAPs</div></div>
+                <div class="hm-cell bg-med-med" onclick="showMaps('Medium','Due 1-7d')">18<div class="hm-label">MAPs</div></div>
+                <div class="hm-cell bg-low-med" onclick="showMaps('Low','Due 1-7d')">6<div class="hm-label">MAPs</div></div>
+
+                <div class="hm-cell row-header">Due in 8-30 days</div>
+                <div class="hm-cell bg-crit-low" onclick="showMaps('Critical','Due 8-30d')">10<div class="hm-label">MAPs</div></div>
+                <div class="hm-cell bg-high-low" onclick="showMaps('High','Due 8-30d')">32<div class="hm-label">MAPs</div></div>
+                <div class="hm-cell bg-med-low" onclick="showMaps('Medium','Due 8-30d')">45<div class="hm-label">MAPs</div></div>
+                <div class="hm-cell bg-low-low" onclick="showMaps('Low','Due 8-30d')">22<div class="hm-label">MAPs</div></div>
+
+                <div class="hm-cell row-header">Due 30+ days</div>
+                <div class="hm-cell bg-crit-none" onclick="showMaps('Critical','Due 30d+')">4<div class="hm-label">MAPs</div></div>
+                <div class="hm-cell bg-high-none" onclick="showMaps('High','Due 30d+')">12<div class="hm-label">MAPs</div></div>
+                <div class="hm-cell bg-med-none" onclick="showMaps('Medium','Due 30d+')">28<div class="hm-label">MAPs</div></div>
+                <div class="hm-cell bg-low-none" onclick="showMaps('Low','Due 30d+')">36<div class="hm-label">MAPs</div></div>
+            </div>
+            <div style="display:flex;justify-content:center;gap:24px;font-size:0.8rem;color:#94a3b8;margin-top:16px;">
+                <div style="display:flex;align-items:center;gap:8px;"><div style="width:16px;height:16px;background:#7f1d1d;border-radius:4px;"></div> Highest Exposure</div>
+                <div style="display:flex;align-items:center;gap:8px;"><div style="width:16px;height:16px;background:#9a3412;border-radius:4px;"></div> High Exposure</div>
+                <div style="display:flex;align-items:center;gap:8px;"><div style="width:16px;height:16px;background:#a16207;border-radius:4px;"></div> Moderate Exposure</div>
+                <div style="display:flex;align-items:center;gap:8px;"><div style="width:16px;height:16px;background:rgba(34,197,94,0.1);border-radius:4px;"></div> Low Exposure</div>
+            </div>
+        </div>
+
+        <div class="card" id="drilldown-view" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <h3 id="drilldown-title">Critical Risk - Overdue MAPs</h3>
+                <button onclick="document.getElementById('drilldown-view').style.display='none'" style="background:none;border:none;color:#64748b;cursor:pointer;">✕ Close</button>
+            </div>
+            <div style="font-size:0.85rem;color:#94a3b8;">Drill-down view would display a table of the specific MAPs here in production, allowing direct navigation to resolve them.</div>
+            <button onclick="window.location.href='maps.html'" style="margin-top:12px;padding:8px 16px;background:rgba(59,130,246,0.2);color:#60a5fa;border:none;border-radius:6px;cursor:pointer;">Go to MAPs Dashboard</button>
+        </div>
+    </div>
+</div>
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+function showMaps(risk, time) {
+    document.getElementById('drilldown-view').style.display = 'block';
+    document.getElementById('drilldown-title').textContent = `${risk} Risk – ${time} MAPs`;
+    // Scroll to it
+    document.getElementById('drilldown-view').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>

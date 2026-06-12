@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Evidence Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .evidence-card { background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:14px;transition:all 0.2s; }
+        .evidence-card:hover { border-color:rgba(59,130,246,0.3);background:rgba(59,130,246,0.04); }
+        .file-icon { width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;flex-shrink:0; }
+        .val-pass { background:rgba(34,197,94,0.15);color:#4ade80; }
+        .val-fail { background:rgba(239,68,68,0.15);color:#f87171; }
+        .val-partial { background:rgba(234,179,8,0.15);color:#facc15; }
+        .val-pending { background:rgba(100,116,139,0.15);color:#94a3b8; }
+    </style>
+</head>
+<body data-page="evidence-hub">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">Evidence Hub</h2>
+            <div style="font-size:0.78rem;color:#64748b;">All uploaded compliance evidence files with AI validation status</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+            <button onclick="document.getElementById('bulk-upload').click()" style="background:linear-gradient(135deg,#3b82f6,#6366f1);border:none;color:white;padding:8px 16px;border-radius:6px;font-size:0.82rem;cursor:pointer;">+ Upload Evidence</button>
+            <input id="bulk-upload" type="file" multiple style="display:none;">
+        </div>
+    </div>
+    <div class="dashboard-scroll-area">
+        <div style="display:grid;grid-template-columns:1fr 3fr;gap:16px;">
+            <!-- Summary -->
+            <div>
+                <div class="card" style="margin-bottom:14px;">
+                    <h3 style="margin-bottom:14px;">Evidence Summary</h3>
+                    <div style="display:flex;flex-direction:column;gap:8px;">
+                        <div style="display:flex;justify-content:space-between;padding:8px;background:rgba(34,197,94,0.08);border-radius:6px;">
+                            <span style="font-size:0.82rem;color:#4ade80;">✅ PASS</span>
+                            <span style="font-weight:700;color:#22c55e;">198</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;padding:8px;background:rgba(234,179,8,0.08);border-radius:6px;">
+                            <span style="font-size:0.82rem;color:#facc15;">⚠ PARTIAL</span>
+                            <span style="font-weight:700;color:#eab308;">34</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;padding:8px;background:rgba(239,68,68,0.08);border-radius:6px;">
+                            <span style="font-size:0.82rem;color:#f87171;">❌ FAIL</span>
+                            <span style="font-weight:700;color:#ef4444;">12</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;padding:8px;background:rgba(100,116,139,0.08);border-radius:6px;">
+                            <span style="font-size:0.82rem;color:#94a3b8;">⏳ Pending</span>
+                            <span style="font-weight:700;color:#64748b;">32</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom:10px;">Filter</h3>
+                    <select onchange="filterEvidence(this.value)" style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:8px;color:#94a3b8;font-size:0.82rem;outline:none;margin-bottom:8px;">
+                        <option value="">All Status</option>
+                        <option value="PASS">PASS</option>
+                        <option value="PARTIAL">PARTIAL</option>
+                        <option value="FAIL">FAIL</option>
+                        <option value="Pending">Pending</option>
+                    </select>
+                    <select style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:8px;color:#94a3b8;font-size:0.82rem;outline:none;">
+                        <option>All Departments</option>
+                        <option>Compliance</option>
+                        <option>IT</option>
+                        <option>Operations</option>
+                        <option>HR</option>
+                        <option>Risk</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Evidence List -->
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                    <h3>All Evidence Files</h3>
+                    <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:6px 12px;">
+                        <svg width="13" height="13" fill="none" stroke="#64748b" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input style="background:transparent;border:none;outline:none;color:#94a3b8;font-size:0.8rem;width:160px;" placeholder="Search files…">
+                    </div>
+                </div>
+                <div id="evidence-list">
+                    <div class="evidence-card">
+                        <div class="file-icon" style="background:rgba(59,130,246,0.15);color:#3b82f6;">PDF</div>
+                        <div style="flex:1;">
+                            <div style="font-size:0.85rem;font-weight:500;color:white;">Updated_KYC_Policy_v2.pdf</div>
+                            <div style="font-size:0.72rem;color:#64748b;margin-top:2px;">MAP-002 · Compliance Dept · Uploaded: 10 Jun 2026 · 2.3 MB</div>
+                            <div style="font-size:0.75rem;color:#94a3b8;margin-top:4px;font-style:italic;">AI: Policy document verified. All sections match requirements. Signature verified.</div>
+                        </div>
+                        <span class="val-pass" style="padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;white-space:nowrap;">✅ PASS</span>
+                    </div>
+                    <div class="evidence-card">
+                        <div class="file-icon" style="background:rgba(34,197,94,0.15);color:#22c55e;">XLSX</div>
+                        <div style="flex:1;">
+                            <div style="font-size:0.85rem;font-weight:500;color:white;">AML_Training_Attendance_June2026.xlsx</div>
+                            <div style="font-size:0.72rem;color:#64748b;margin-top:2px;">MAP-003 · HR Dept · Uploaded: 05 Jun 2026 · 450 KB</div>
+                            <div style="font-size:0.75rem;color:#94a3b8;margin-top:4px;font-style:italic;">AI: 245 employee signatures found. Trainer certification present.</div>
+                        </div>
+                        <span class="val-pass" style="padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;white-space:nowrap;">✅ PASS</span>
+                    </div>
+                    <div class="evidence-card">
+                        <div class="file-icon" style="background:rgba(234,179,8,0.15);color:#eab308;">PDF</div>
+                        <div style="flex:1;">
+                            <div style="font-size:0.85rem;font-weight:500;color:white;">MFA_System_Config_Report.pdf</div>
+                            <div style="font-size:0.72rem;color:#64748b;margin-top:2px;">MAP-004 · IT Dept · Uploaded: 08 Jun 2026 · 1.1 MB</div>
+                            <div style="font-size:0.75rem;color:#f97316;margin-top:4px;font-style:italic;">AI: Section 4.3 (Branch Coverage) is missing. Please resubmit with full coverage report.</div>
+                        </div>
+                        <span class="val-partial" style="padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;white-space:nowrap;">⚠ PARTIAL</span>
+                    </div>
+                    <div class="evidence-card">
+                        <div class="file-icon" style="background:rgba(239,68,68,0.15);color:#ef4444;">PDF</div>
+                        <div style="flex:1;">
+                            <div style="font-size:0.85rem;font-weight:500;color:white;">Risk_Assessment_Draft.pdf</div>
+                            <div style="font-size:0.72rem;color:#64748b;margin-top:2px;">MAP-005 · Risk Dept · Uploaded: 09 Jun 2026 · 890 KB</div>
+                            <div style="font-size:0.75rem;color:#f87171;margin-top:4px;font-style:italic;">AI: Document appears to be a draft. Final signed version required. Wrong template used.</div>
+                        </div>
+                        <span class="val-fail" style="padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;white-space:nowrap;">❌ FAIL</span>
+                    </div>
+                    <div class="evidence-card">
+                        <div class="file-icon" style="background:rgba(100,116,139,0.15);color:#94a3b8;">DOCX</div>
+                        <div style="flex:1;">
+                            <div style="font-size:0.85rem;font-weight:500;color:white;">Loan_Restructuring_Review.docx</div>
+                            <div style="font-size:0.72rem;color:#64748b;margin-top:2px;">MAP-006 · Finance Dept · Uploaded: Today · 230 KB</div>
+                            <div style="font-size:0.75rem;color:#64748b;margin-top:4px;font-style:italic;">Awaiting AI validation…</div>
+                        </div>
+                        <span class="val-pending" style="padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;white-space:nowrap;">⏳ Pending</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+function filterEvidence(status) {
+    const cards = document.querySelectorAll('.evidence-card');
+    cards.forEach(card => {
+        const badge = card.querySelector('[class*="val-"]');
+        if (!status || (badge && badge.textContent.includes(status))) {
+            card.style.display = 'flex';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+</script>
+</body>
+</html>

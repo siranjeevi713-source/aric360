@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Change Alerts</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .alert-card { background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:18px;margin-bottom:14px; }
+        .alert-card.critical { border-left:3px solid #ef4444; }
+        .alert-card.high { border-left:3px solid #f97316; }
+        .alert-card.medium { border-left:3px solid #eab308; }
+        .diff-block { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px; }
+        .diff-old { background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:12px; }
+        .diff-new { background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:8px;padding:12px; }
+        .diff-label { font-size:0.7rem;font-weight:700;margin-bottom:6px;letter-spacing:.05em; }
+        .diff-text { font-size:0.82rem;font-family:monospace;color:#94a3b8;line-height:1.6; }
+        .changed { background:rgba(255,255,0,0.15);border-radius:2px;padding:0 2px; }
+    </style>
+</head>
+<body data-page="change-alerts">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h2 style="color:white;margin-bottom:4px;">Change Alerts</h2>
+            <div style="font-size:0.78rem;color:#64748b;">AI-detected changes between old and new circular versions</div>
+        </div>
+        <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:6px 14px;font-size:0.8rem;color:#ef4444;">
+            ⚠ 3 Critical Changes Today
+        </div>
+    </div>
+    <div class="dashboard-scroll-area">
+
+        <div class="alert-card critical">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                <div>
+                    <div style="font-size:0.72rem;color:#ef4444;font-weight:700;margin-bottom:4px;">🔴 CRITICAL CHANGE</div>
+                    <h3 style="font-size:0.95rem;color:white;">KYC Re-verification Period Changed</h3>
+                    <div style="font-size:0.75rem;color:#64748b;margin-top:4px;">RBI Circular DBR/2026-27/45 · Section 5.2 · Detected: 10:20 AM</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:0.75rem;color:#64748b;">Impact</div>
+                    <div style="font-size:1rem;font-weight:700;color:#ef4444;">HIGH</div>
+                </div>
+            </div>
+            <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:12px;">
+                AI detected a critical change in compliance timeline. Customer Re-KYC period reduced from 12 months to 6 months. This impacts all department workflows.
+            </div>
+            <div class="diff-block">
+                <div class="diff-old">
+                    <div class="diff-label" style="color:#f87171;">OLD — Circular DBR/2025-26/92</div>
+                    <div class="diff-text">
+                        Section 5.2 – Re-KYC Period<br><br>
+                        All scheduled commercial banks shall ensure<br>
+                        completion of Re-KYC for existing customers<br>
+                        within a period of <span style="background:rgba(239,68,68,0.3);padding:1px 4px;border-radius:2px;color:#fca5a5;">12 (twelve) months</span><br>
+                        from the date of this circular.
+                    </div>
+                </div>
+                <div class="diff-new">
+                    <div class="diff-label" style="color:#4ade80;">NEW — Circular DBR/2026-27/45</div>
+                    <div class="diff-text">
+                        Section 5.2 – Re-KYC Period<br><br>
+                        All scheduled commercial banks shall ensure<br>
+                        completion of Re-KYC for existing customers<br>
+                        within a period of <span style="background:rgba(34,197,94,0.3);padding:1px 4px;border-radius:2px;color:#86efac;">6 (six) months</span><br>
+                        from the date of this circular.
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:12px;">
+                <button onclick="window.location.href='maps.html'" style="background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.3);color:#f87171;padding:7px 14px;border-radius:6px;font-size:0.78rem;cursor:pointer;">View Affected MAPs</button>
+                <button onclick="window.location.href='diff-tracker.html'" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:7px 14px;border-radius:6px;font-size:0.78rem;cursor:pointer;">Full Diff View</button>
+            </div>
+        </div>
+
+        <div class="alert-card high">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                <div>
+                    <div style="font-size:0.72rem;color:#f97316;font-weight:700;margin-bottom:4px;">🟠 HIGH CHANGE</div>
+                    <h3 style="font-size:0.95rem;color:white;">AML Transaction Threshold Updated</h3>
+                    <div style="font-size:0.75rem;color:#64748b;margin-top:4px;">RBI Circular AML/2026/31 · Section 8.1 · Detected: Yesterday</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:0.75rem;color:#64748b;">Impact</div>
+                    <div style="font-size:1rem;font-weight:700;color:#f97316;">MEDIUM</div>
+                </div>
+            </div>
+            <div class="diff-block">
+                <div class="diff-old">
+                    <div class="diff-label" style="color:#f87171;">OLD</div>
+                    <div class="diff-text">Maximum cash transaction<br>limit: <span style="background:rgba(239,68,68,0.3);padding:1px 4px;border-radius:2px;color:#fca5a5;">₹10,00,000</span> per day</div>
+                </div>
+                <div class="diff-new">
+                    <div class="diff-label" style="color:#4ade80;">NEW</div>
+                    <div class="diff-text">Maximum cash transaction<br>limit: <span style="background:rgba(34,197,94,0.3);padding:1px 4px;border-radius:2px;color:#86efac;">₹20,00,000</span> per day</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert-card medium">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                <div>
+                    <div style="font-size:0.72rem;color:#eab308;font-weight:700;margin-bottom:4px;">🟡 MEDIUM CHANGE</div>
+                    <h3 style="font-size:0.95rem;color:white;">SEBI Reporting Frequency Changed</h3>
+                    <div style="font-size:0.75rem;color:#64748b;margin-top:4px;">SEBI Circular SEBI/2026/88 · Section 3 · Detected: 3 days ago</div>
+                </div>
+            </div>
+            <div class="diff-block">
+                <div class="diff-old">
+                    <div class="diff-label" style="color:#f87171;">OLD</div>
+                    <div class="diff-text">Reports to be submitted on a <span style="background:rgba(239,68,68,0.3);padding:1px 4px;border-radius:2px;color:#fca5a5;">quarterly</span> basis</div>
+                </div>
+                <div class="diff-new">
+                    <div class="diff-label" style="color:#4ade80;">NEW</div>
+                    <div class="diff-text">Reports to be submitted on a <span style="background:rgba(34,197,94,0.3);padding:1px 4px;border-radius:2px;color:#86efac;">monthly</span> basis</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+</body>
+</html>

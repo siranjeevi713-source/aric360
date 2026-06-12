@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIC 360 – Login</title>
+    <meta name="description" content="ARIC 360 – Agentic Regulatory Intelligence & Compliance Platform Login">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+        body {
+            background: #080f1e;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Animated background grid */
+        .bg-grid {
+            position: fixed; inset: 0; z-index: 0;
+            background-image:
+                linear-gradient(rgba(59,130,246,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* Animated glow orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: float 8s ease-in-out infinite;
+        }
+        .orb-1 { width:400px; height:400px; background:rgba(59,130,246,0.15); top:-100px; left:-100px; animation-delay:0s; }
+        .orb-2 { width:350px; height:350px; background:rgba(99,102,241,0.1); bottom:-80px; right:-80px; animation-delay:4s; }
+        .orb-3 { width:250px; height:250px; background:rgba(34,197,94,0.08); top:50%; right:20%; animation-delay:2s; }
+
+        @keyframes float {
+            0%,100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); }
+        }
+
+        .login-card {
+            position: relative; z-index: 10;
+            width: 100%; max-width: 440px;
+            background: rgba(17,24,39,0.85);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .logo-wrap {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 32px;
+        }
+        .logo-icon {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .logo-text .title { font-size: 1.4rem; font-weight: 800; color: white; }
+        .logo-text .sub { font-size: 0.7rem; color: #64748b; letter-spacing: 0.05em; }
+
+        h1 { font-size: 1.5rem; font-weight: 700; color: white; margin-bottom: 6px; }
+        .subtitle { color: #64748b; font-size: 0.875rem; margin-bottom: 28px; }
+
+        .form-group { margin-bottom: 18px; }
+        label { display: block; color: #94a3b8; font-size: 0.8rem; font-weight: 500; margin-bottom: 8px; }
+
+        input[type="email"], input[type="password"], input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus { border-color: #3b82f6; background: rgba(59,130,246,0.05); }
+        input::placeholder { color: #475569; }
+
+        .forgot { text-align: right; margin-top: 6px; }
+        .forgot a { font-size: 0.8rem; color: #3b82f6; text-decoration: none; }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .btn-login:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        .divider {
+            display: flex; align-items: center; gap: 12px;
+            margin: 20px 0;
+            color: #374151; font-size: 0.8rem;
+        }
+        .divider::before,.divider::after {
+            content:''; flex:1; height:1px; background: rgba(255,255,255,0.08);
+        }
+
+        .demo-accounts { background: rgba(59,130,246,0.07); border: 1px solid rgba(59,130,246,0.15); border-radius: 10px; padding: 16px; }
+        .demo-accounts .title { font-size: 0.8rem; color: #64748b; margin-bottom: 10px; font-weight: 600; }
+        .demo-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            cursor: pointer;
+        }
+        .demo-row:last-child { border-bottom: none; }
+        .demo-row .role { font-size: 0.8rem; color: #94a3b8; }
+        .demo-row .email { font-size: 0.75rem; color: #3b82f6; }
+        .demo-row:hover .email { color: #60a5fa; }
+
+        .error-msg {
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.3);
+            color: #f87171;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .spinner {
+            display: none;
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="login-card">
+        <div class="logo-wrap">
+            <div class="logo-icon">
+                <svg width="22" height="22" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <div class="logo-text">
+                <div class="title">ARIC 360</div>
+                <div class="sub">AGENTIC REGULATORY INTELLIGENCE</div>
+            </div>
+        </div>
+
+        <h1>Welcome back</h1>
+        <p class="subtitle">Sign in to your compliance dashboard</p>
+
+        <div class="error-msg" id="error-msg">Invalid email or password. Please try again.</div>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="cco@abcbank.com" autocomplete="email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+                <div class="forgot"><a href="#">Forgot password?</a></div>
+            </div>
+            <button class="btn-login" type="submit" id="login-btn">
+                <span id="btn-text">Sign In</span>
+                <div class="spinner" id="spinner"></div>
+            </button>
+        </form>
+
+        <div class="divider">Quick Demo Access</div>
+
+        <div class="demo-accounts">
+            <div class="title">Click to auto-fill demo credentials</div>
+            <div class="demo-row" onclick="fillDemo('admin@abcbank.com','Admin@123')">
+                <span class="role">🛡️ Admin</span>
+                <span class="email">admin@abcbank.com</span>
+            </div>
+            <div class="demo-row" onclick="fillDemo('cco@abcbank.com','CCO@123')">
+                <span class="role">📋 Chief Compliance Officer</span>
+                <span class="email">cco@abcbank.com</span>
+            </div>
+            <div class="demo-row" onclick="fillDemo('it@abcbank.com','IT@123')">
+                <span class="role">💻 IT Department</span>
+                <span class="email">it@abcbank.com</span>
+            </div>
+            <div class="demo-row" onclick="fillDemo('auditor@abcbank.com','Audit@123')">
+                <span class="role">🔍 Auditor (Read Only)</span>
+                <span class="email">auditor@abcbank.com</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function fillDemo(email, pass) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = pass;
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            const spinner = document.getElementById('spinner');
+            const btnText = document.getElementById('btn-text');
+            const errorMsg = document.getElementById('error-msg');
+
+            btnText.style.display = 'none';
+            spinner.style.display = 'block';
+            errorMsg.style.display = 'none';
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Simulate API call - In production this hits /api/auth/login
+            await new Promise(r => setTimeout(r, 1000));
+
+            // Demo login (no real auth required for local demo)
+            const demoUsers = {
+                'admin@abcbank.com': { name: 'Admin User', role: 'admin' },
+                'cco@abcbank.com': { name: 'Arun Kumar', role: 'cco' },
+                'it@abcbank.com': { name: 'Priya Sharma', role: 'reviewer' },
+                'auditor@abcbank.com': { name: 'Rajesh M', role: 'auditor' }
+            };
+
+            if (demoUsers[email]) {
+                const user = demoUsers[email];
+                localStorage.setItem('aric_user', JSON.stringify({ email, ...user }));
+                localStorage.setItem('aric_token', 'demo-jwt-token-' + Date.now());
+                window.location.href = 'dashboard.html';
+            } else {
+                btnText.style.display = 'block';
+                spinner.style.display = 'none';
+                errorMsg.style.display = 'block';
+            }
+        });
+
+        // If already logged in, redirect
+        if (localStorage.getItem('aric_token')) {
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+</body>
+</html>
